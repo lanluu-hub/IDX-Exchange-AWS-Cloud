@@ -3,8 +3,8 @@
 **Project:** IDX Exchange AWS Cloud Engineer Capstone  
 **Author:** Lan Luu  
 **Region:** us-east-1  
-**Version:** 1.0  
-**Status:** Proposed
+**Version:** 1.1
+**Status:** Implemented
 
 ### 1. Objective
 
@@ -16,7 +16,7 @@ The capstone consolidates infrastructure developed throughout Weeks 1–11 into 
 | ------------------ | ------------------------------------------------------------------------------------------------------------ |
 | Networking         | Custom VPC, two Availability Zones, two public and two private subnets, Internet Gateway, single NAT Gateway |
 | Load balancing     | Internet-facing ALB with `/health` health checks and two target groups                                       |
-| Compute            | ECS Fargate, two tasks, 256 CPU units and 512 MB memory per task                                             |
+| Compute            | ECS Fargate, two tasks, 256 CPU units and 512 MiB memory per task                                            |
 | Container registry | Amazon ECR                                                                                                   |
 | Database           | Amazon DynamoDB, on-demand capacity, `L_ListingID` partition key                                             |
 | Security           | Least-privilege IAM roles, security groups, GitHub OIDC                                                      |
@@ -45,8 +45,8 @@ ECS tasks will operate in private subnets without public IP addresses. Applicati
 
 ### 5. Operational Maturity
 
-- **Blue/green deployment:** Validate new application revisions before production traffic cutover and demonstrate rollback following an unsuccessful deployment.
-- **Disaster recovery:** Simulate an AZ-level compute disruption, verify service continuity and task recovery, and document measured recovery time and data-loss observations against defined RTO and RPO targets.
+- **Blue/green deployment:** Validate new application revisions before production traffic cutover and demonstrate blue/green deployment and document rollback procedures
+- **Disaster recovery:** Simulate an AZ-level compute disruption, measure task recovery, demonstrate controlled single-AZ operation, and document observed availability and data integrity
 
 ### 6. Cost Management and Limitations
 
