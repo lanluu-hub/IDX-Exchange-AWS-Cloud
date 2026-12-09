@@ -83,3 +83,25 @@ resource "aws_iam_role_policy" "ecs_dynamodb_read" {
 
   policy = data.aws_iam_policy_document.dynamodb_read.json
 }
+
+data "aws_iam_policy_document" "ecs_infrastructure_trust" {
+  statement {
+    effect  = "Allow"
+    actions = ["sts:AssumeRole"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["ecs.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "ecs_infrastructure" {
+  name               = "${local.name_prefix}-ecs-infrastructure-role"
+  assume_role_policy = data.aws_iam_policy_document.ecs_infrastructure_trust.json
+}
+
+resource "aws_iam_role_policy_attachment" "ecs_infrastructure" {
+  role       = aws_iam_role.ecs_infrastructure.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonECSInfrastructureRolePolicyForLoadBalancers"
+}

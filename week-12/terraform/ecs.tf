@@ -106,6 +106,11 @@ resource "aws_ecs_service" "property_api" {
     type = "ECS"
   }
 
+  deployment_configuration {
+    strategy             = "BLUE_GREEN"
+    bake_time_in_minutes = "5"
+  }
+
   deployment_circuit_breaker {
     enable   = true
     rollback = true
@@ -123,17 +128,24 @@ resource "aws_ecs_service" "property_api" {
 
   load_balancer {
     target_group_arn = aws_lb_target_group.property_api["blue"].arn
+    container_name   = "property-api"
+    container_port   = var.container_port
 
-    container_name = "property-api"
-    container_port = var.container_port
+    advanced_configuration {
+      alternate_target_group_arn = aws_lb_target_group.property_api["green"].arn
+      production_listener_rule   = aws_lb_listener_rule.production.arn
+      role_arn                   = aws_iam_role.ecs_infrastructure.arn
+    }
   }
 
   wait_for_steady_state = true
 
   depends_on = [
     aws_lb_listener.http,
+    aws_lb_listener_rule.production,
     aws_iam_role_policy_attachment.ecs_execution,
-    aws_iam_role_policy.ecs_dynamodb_read
+    aws_iam_role_policy.ecs_dynamodb_read,
+    aws_iam_role_policy_attachment.ecs_infrastructure
   ]
 
   lifecycle {
