@@ -47,3 +47,23 @@ output "dynamodb_city_index_name" {
   description = "Index used for city-based property queries"
   value       = "city-index"
 }
+
+output "ecs_execution_role_arn" {
+  description = "IAM role ARN for ECS infrastructure"
+  value       = aws_iam_role.ecs_execution.arn
+}
+
+output "ecs_task_role_arn" {
+  description = "IAM role ARN for the PropertyLite application"
+  value       = aws_iam_role.ecs_task.arn
+}
+
+output "alb_security_group_id" {
+  description = "Security group ID for the ALB"
+  value       = aws_security_group.alb.id
+}
+
+output "ecs_security_group_id" {
+  description = "Security group ID for ECS tasks"
+  value       = aws_security_group.ecs.id
+}
