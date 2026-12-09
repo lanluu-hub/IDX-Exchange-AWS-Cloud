@@ -1,0 +1,5 @@
+Verification time: Wed Dec  9 02:57:54 UTC 2026
+Base table item count:
+55212
+City index item count:
+55123
