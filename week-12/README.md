@@ -1,127 +1,92 @@
 # Week 12 — PropertyLite AWS Cloud Engineering Capstone
 
-## Overview
-
-This capstone consolidates the infrastructure, automation, security, and operational practices developed throughout the 12-week IDX Exchange AWS Cloud Engineer Internship into a unified, production-style AWS deployment.
-
-PropertyLite is a lightweight Flask REST API that provides access to sanitized real estate property records. The capstone migrates the application from local CSV storage to Amazon DynamoDB and establishes a secure, scalable, and reproducible cloud infrastructure using Terraform.
-
-The project emphasizes infrastructure as code, containerization, least-privilege security, continuous deployment, observability, cost management, and disaster recovery.
-
+**Author:** Lan Luu  
+**Program:** IDX Exchange AWS Cloud Engineer Internship  
 **Region:** `us-east-1`  
 **Infrastructure as Code:** Terraform  
-**Project Status:** In Progress
+**Status:** Implemented — final reproducibility validation pending
 
----
+## 1. Project Overview
 
-## 1. Architecture
+PropertyLite is a lightweight Flask REST API providing access to sanitized real estate property records.
 
-The target architecture consists of a custom VPC spanning two Availability Zones, an internet-facing Application Load Balancer, ECS Fargate tasks operating in private subnets, and DynamoDB as the persistent data store.
+This capstone consolidates the infrastructure, automation, security, and operational practices developed throughout the 12-week AWS Cloud Engineer Internship into a unified, production-style AWS environment.
 
-### Infrastructure Components
+The application was migrated from local CSV storage to Amazon DynamoDB and deployed using containerized, multi-AZ infrastructure with automated application delivery, centralized monitoring, and documented recovery procedures.
 
-| Component          | Configuration                    |
-| ------------------ | -------------------------------- |
-| VPC                | `10.1.0.0/16`                    |
-| Availability Zones | `us-east-1a`, `us-east-1b`       |
-| Public Subnets     | `10.1.1.0/24`, `10.1.2.0/24`     |
-| Private Subnets    | `10.1.101.0/24`, `10.1.102.0/24` |
-| Internet Gateway   | One                              |
-| NAT Gateway        | Single NAT Gateway               |
-| VPC Endpoint       | DynamoDB Gateway Endpoint        |
-| Load Balancer      | Internet-facing ALB              |
-| Compute            | Amazon ECS Fargate               |
-| Desired Task Count | 2                                |
-| Task Resources     | 256 CPU units, 512 MiB memory    |
-| Container Registry | Amazon ECR                       |
-| Database           | Amazon DynamoDB                  |
-| CI/CD              | GitHub Actions with AWS OIDC     |
-| Monitoring         | Amazon CloudWatch and SNS        |
-| Provisioning       | Terraform                        |
+### Key Achievements
 
-### Target Request Flow
+- Provisioned a custom multi-AZ VPC using Terraform.
+- Deployed containerized applications on ECS Fargate in private subnets.
+- Migrated 55,212 sanitized property records to DynamoDB.
+- Implemented least-privilege IAM roles and network security controls.
+- Automated application deployment through GitHub Actions and AWS OIDC.
+- Implemented native ECS blue/green deployments.
+- Configured CloudWatch monitoring and SNS notifications.
+- Demonstrated automatic task recovery and controlled AZ evacuation.
+
+## 2. Architecture
+
+![PropertyLite Architecture](architecture-diagram.png)
+
+For architecture decisions and consolidation of previous internship labs, see [Architecture Design](architecture.md).
+
+| Component           | Configuration                             |
+| ------------------- | ----------------------------------------- |
+| Region              | us-east-1                                 |
+| VPC                 | 10.1.0.0/16                               |
+| Availability Zones  | us-east-1a, us-east-1b                    |
+| Public subnets      | 10.1.1.0/24, 10.1.2.0/24                  |
+| Private subnets     | 10.1.101.0/24, 10.1.102.0/24              |
+| Internet Gateway    | One                                       |
+| NAT Gateway         | Single NAT Gateway                        |
+| VPC endpoint        | DynamoDB Gateway Endpoint                 |
+| Load balancer       | Internet-facing Application Load Balancer |
+| Compute             | ECS Fargate                               |
+| Desired task count  | 2                                         |
+| Task resources      | 256 CPU units, 512 MiB memory             |
+| Container registry  | Amazon ECR                                |
+| Database            | Amazon DynamoDB                           |
+| Deployment strategy | Native ECS blue/green                     |
+| CI/CD               | GitHub Actions with AWS OIDC              |
+| Monitoring          | CloudWatch and SNS                        |
+
+### Application Request Flow
 
 ```text
-Internet Client
-       |
-       v
+Client
+  |
+  v
 Application Load Balancer
-       |
-       v
-ECS Fargate Tasks
-(Private Subnets)
-       |
-       v
+  |
+  v
+Active Blue/Green Target Group
+  |
+  v
+ECS Fargate Tasks (Private Subnets)
+  |
+  v
 DynamoDB Gateway Endpoint
-       |
-       v
+  |
+  v
 Amazon DynamoDB
 ```
 
-ECS tasks use the NAT Gateway for outbound communication with services such as ECR and CloudWatch Logs.
-
-The DynamoDB Gateway Endpoint allows database traffic to reach DynamoDB without traversing the NAT Gateway.
-
-The architecture uses a single NAT Gateway to reduce training costs. This introduces a shared dependency for outbound internet connectivity and is an acknowledged availability trade-off.
-
----
-
-## 2. Implementation Progress
-
-| Phase | Description                                 | Status                               |
-| ----- | ------------------------------------------- | ------------------------------------ |
-| 1     | Environment and repository preparation      | Completed                            |
-| 2     | Data sanitization and preparation           | Completed                            |
-| 3     | Terraform configuration foundation          | Completed                            |
-| 4     | VPC networking                              | Completed                            |
-| 5     | DynamoDB and application integration        | Completed                            |
-| 6     | IAM and security groups                     | Completed                            |
-| 7     | ECR and container image                     | Implemented; security review pending |
-| 8     | ALB and ECS Fargate                         | Pending                              |
-| 9     | CI/CD pipeline                              | Pending                              |
-| 10    | Observability                               | Pending                              |
-| 11    | Blue/green deployment and disaster recovery | Pending                              |
-| 12    | Final validation and documentation          | Pending                              |
-
----
+ECS tasks use the NAT Gateway for outbound communication with services such as ECR and CloudWatch Logs. DynamoDB traffic uses the Gateway Endpoint without traversing the NAT Gateway.
 
 ## 3. Technology Stack
 
-### Application
-
-- Python
-- Flask
-- Boto3
-- Gunicorn
-- Docker
-
-### AWS Services
-
-- Amazon VPC
-- Amazon DynamoDB
-- Amazon ECR
-- Amazon ECS Fargate
-- Elastic Load Balancing
-- AWS IAM
-- Amazon CloudWatch
-- Amazon SNS
-
-### Infrastructure and Automation
-
-- Terraform
-- AWS CLI
-- Git
-- GitHub Actions
-- OpenID Connect (OIDC)
-
-### Development Environment
-
-- Windows with WSL2 Ubuntu
-- Docker Desktop
-- Visual Studio Code
-- Python virtual environment
-
----
+| Category         | Technologies                        |
+| ---------------- | ----------------------------------- |
+| Application      | Python, Flask, Boto3, Gunicorn      |
+| Containerization | Docker, Amazon ECR                  |
+| Compute          | Amazon ECS Fargate                  |
+| Networking       | VPC, ALB, NAT Gateway, VPC Endpoint |
+| Database         | Amazon DynamoDB                     |
+| Security         | AWS IAM, Security Groups, OIDC      |
+| Automation       | Terraform, GitHub Actions, AWS CLI  |
+| Observability    | Amazon CloudWatch, Amazon SNS       |
+| Development      | Windows, WSL2 Ubuntu, VS Code       |
 
 ## 4. Repository Structure
 
@@ -129,14 +94,17 @@ The architecture uses a single NAT Gateway to reduce training costs. This introd
 IDX-Exchange-AWS-Cloud/
 ├── .github/
 │   └── workflows/
+│       ├── deploy.yml
+│       └── oidc-smoke-test.yml
 ├── propertylite/
-│   ├── .dockerignore
-│   ├── Dockerfile
 │   ├── app.py
+│   ├── Dockerfile
+│   ├── .dockerignore
 │   └── requirements.txt
 └── week-12/
     ├── README.md
     ├── architecture.md
+    ├── architecture-diagram.png
     ├── terraform/
     │   ├── versions.tf
     │   ├── providers.tf
@@ -147,6 +115,10 @@ IDX-Exchange-AWS-Cloud/
     │   ├── iam.tf
     │   ├── security.tf
     │   ├── ecr.tf
+    │   ├── alb.tf
+    │   ├── ecs.tf
+    │   ├── cicd.tf
+    │   ├── observability.tf
     │   ├── outputs.tf
     │   └── terraform.tfvars.example
     ├── scripts/
@@ -155,40 +127,35 @@ IDX-Exchange-AWS-Cloud/
     │   ├── import_dynamodb.py
     │   └── requirements.txt
     ├── runbooks/
+    │   ├── blue-green-deployment.md
+    │   └── disaster-recovery.md
     └── evidence/
 ```
 
-Terraform state files, environment-specific configuration, credentials, and property datasets are excluded from version control.
+Terraform state, environment-specific configuration, credentials, and the full property dataset are excluded from version control.
 
----
+## 5. Data Preparation and Database Design
 
-## 5. Data Preparation and Governance
+The original property dataset was imported into an isolated local MySQL container and sanitized using an allowlist-based approach.
 
-The original property dataset was imported into an isolated local MySQL container for sanitization.
-
-An allowlist-based sanitization process was implemented to retain only the attributes required by PropertyLite.
-
-### Sanitization Pipeline
+### Data Preparation Pipeline
 
 ```text
 Original SQL Dump
-       |
-       v
+        |
+        v
 Isolated MySQL Container
-       |
-       v
+        |
+        v
 Allowlist-Based Sanitization
-       |
-       v
-Synthetic Listing ID Assignment
-       |
-       v
-Sanitized MySQL Database
-       |
-       v
-JSONL Export and Validation
-       |
-       v
+        |
+        v
+Synthetic Listing Identifiers
+        |
+        v
+Validated JSONL Export
+        |
+        v
 Amazon DynamoDB
 ```
 
@@ -204,263 +171,193 @@ Amazon DynamoDB
 | Records without a city          |     89 |
 | Expected city-index records     | 55,123 |
 
-The synthetic listing identifier convention established in Week 4 was retained.
+Synthetic listing identifiers range from `R100001` to `R155212`, preserving the identifier convention established in Week 4.
 
-Listing identifiers range from `R100001` to `R155212`.
+Retained attributes:
 
-### Retained Attributes
+- `L_ListingID`
+- `L_City`
+- `L_Keyword2`
+- `LM_Dec_3`
+- `LM_Int2_3`
+- `L_SystemPrice`
+- `L_Status`
 
-| Attribute       | Description                  |
-| --------------- | ---------------------------- |
-| `L_ListingID`   | Synthetic listing identifier |
-| `L_City`        | Property city                |
-| `L_Keyword2`    | Number of bedrooms           |
-| `LM_Dec_3`      | Number of bathrooms          |
-| `LM_Int2_3`     | Property square footage      |
-| `L_SystemPrice` | Listing price                |
-| `L_Status`      | Listing status               |
+Direct identifying information, including street addresses, agent contact information, coordinates, and parcel identifiers, was excluded.
 
-Direct identifying information, including street addresses, agent contact information, parcel identifiers, coordinates, and property photographs, was excluded.
+The sanitized dataset remains outside the repository and is verified using a SHA-256 checksum before import. Sanitization reduces disclosure risks but does not guarantee complete anonymization. Dataset usage remains subject to applicable licensing and authorization requirements.
 
-The sanitized dataset is stored outside the Git repository. Its integrity is verified using a SHA-256 checksum before import.
+### DynamoDB Configuration
 
-Sanitization reduces disclosure risks but does not guarantee complete anonymization. Dataset usage remains subject to applicable IDX data licensing and authorization requirements.
+| Configuration          | Value           |
+| ---------------------- | --------------- |
+| Table                  | Properties      |
+| Partition key          | L_ListingID     |
+| Capacity mode          | On-demand       |
+| Encryption at rest     | Enabled         |
+| Point-in-time recovery | Enabled         |
+| Global secondary index | city-index      |
+| GSI partition key      | city_normalized |
+| GSI sort key           | L_ListingID     |
+| GSI projection         | ALL             |
 
----
+The application uses `GetItem` for individual properties, `Query` for city searches, and bounded `Scan` operations for general property listings.
 
-## 6. Database Architecture
+Records without a valid city remain accessible through the base table but are excluded from the secondary index.
 
-Amazon DynamoDB replaces the original CSV-based storage mechanism.
+## 6. API Endpoints
 
-### Base Table
+| Method | Endpoint                      | Description                     |
+| ------ | ----------------------------- | ------------------------------- |
+| GET    | `/health`                     | Application health and version  |
+| GET    | `/properties`                 | Retrieve up to 50 properties    |
+| GET    | `/properties?city=Sacramento` | Case-insensitive city search    |
+| GET    | `/properties/<listing_id>`    | Retrieve an individual property |
 
-| Configuration          | Value         |
-| ---------------------- | ------------- |
-| Table name             | `Properties`  |
-| Partition key          | `L_ListingID` |
-| Key type               | String        |
-| Capacity mode          | On-demand     |
-| Encryption at rest     | Enabled       |
-| Point-in-time recovery | Enabled       |
-
-### Global Secondary Index
-
-| Configuration | Value             |
-| ------------- | ----------------- |
-| Index name    | `city-index`      |
-| Partition key | `city_normalized` |
-| Sort key      | `L_ListingID`     |
-| Projection    | ALL               |
-
-The `city_normalized` attribute is generated during the import process to support case-insensitive city searches.
-
-Records without a valid city are excluded from the secondary index while remaining accessible through the base table.
-
-### Database Access Patterns
-
-| API Operation                      | DynamoDB Operation    |
-| ---------------------------------- | --------------------- |
-| Retrieve a specific property       | GetItem               |
-| Retrieve properties by city        | Query                 |
-| Retrieve general property listings | Bounded Scan          |
-| Application health check           | No database operation |
-
-The application preserves the existing seven-field JSON response structure and string-based attribute types.
-
-Unlike the original CSV implementation, unfiltered DynamoDB scans do not guarantee listing order.
-
----
-
-## 7. API Endpoints
-
-| Method | Endpoint                      | Description                    |
-| ------ | ----------------------------- | ------------------------------ |
-| GET    | `/health`                     | Application health and version |
-| GET    | `/properties`                 | Retrieve up to 50 properties   |
-| GET    | `/properties?city=Sacramento` | Retrieve properties by city    |
-| GET    | `/properties/<listing_id>`    | Retrieve a specific property   |
-
-### Health Check Example
-
-```bash
-curl http://localhost:8080/health
-```
-
-Expected response:
+Example health response from the validated deployment:
 
 ```json
 {
   "status": "ok",
-  "version": "1.1"
+  "version": "1.3"
 }
 ```
 
-### Property Search Examples
+The application preserves the original seven-field JSON response structure and string-based attribute types.
 
-```bash
-curl http://localhost:8080/properties
+Nonexistent listing identifiers return HTTP 404. Unfiltered DynamoDB scans do not guarantee listing order.
 
-curl "http://localhost:8080/properties?city=Sacramento"
-
-curl http://localhost:8080/properties/R100001
-```
-
-Requests for nonexistent listing identifiers return HTTP 404.
-
-City searches are case-insensitive and return a maximum of 50 records.
-
----
-
-## 8. Security Architecture
-
-The infrastructure separates application permissions, infrastructure permissions, and network access controls.
-
-### IAM Roles
-
-| Role                           | Responsibility                                            |
-| ------------------------------ | --------------------------------------------------------- |
-| ECS Task Execution Role        | Retrieve container images and publish CloudWatch logs     |
-| ECS Application Task Role      | Read property records from DynamoDB                       |
-| GitHub Actions Deployment Role | Publish container images and deploy application revisions |
-
-The application task role follows the principle of least privilege.
-
-Permitted DynamoDB operations:
-
-- `dynamodb:GetItem` on the Properties table.
-- `dynamodb:Scan` on the Properties table.
-- `dynamodb:Query` on the city-index.
-
-Database modification and deletion permissions are not granted to the application role.
-
-The existing GitHub Actions OIDC provider and deployment role will be reused and updated during CI/CD integration.
-
-### Security Groups
-
-| Security Group | Direction | Port | Source or Destination |
-| -------------- | --------- | ---: | --------------------- |
-| ALB            | Inbound   |   80 | Internet              |
-| ALB            | Outbound  | 8080 | ECS security group    |
-| ECS            | Inbound   | 8080 | ALB security group    |
-| ECS            | Outbound  |  443 | IPv4 destinations     |
-
-ECS tasks are designed to operate in private subnets without public IP addresses.
-
-Security group references are used instead of fixed task IP addresses to support dynamic task replacement.
-
-The training deployment currently uses HTTP. HTTPS termination and certificate management would be required for a public production deployment.
-
----
-
-## 9. Containerization and Image Management
-
-PropertyLite is packaged as a Docker container and stored in Amazon ECR.
-
-### Container Configuration
-
-| Component          | Configuration           |
-| ------------------ | ----------------------- |
-| Base image         | `python:3.12-slim`      |
-| Architecture       | Linux AMD64             |
-| Application server | Gunicorn                |
-| Application port   | 8080                    |
-| Worker processes   | 1                       |
-| Threads            | 4                       |
-| Runtime user       | Non-root                |
-| Data storage       | External DynamoDB table |
-
-An allowlist-based `.dockerignore` prevents unnecessary files, datasets, and credentials from entering the Docker build context.
-
-The application image contains the application source code and runtime dependencies but does not contain the property dataset.
-
-### ECR Configuration
-
-| Configuration            | Value                       |
-| ------------------------ | --------------------------- |
-| Repository               | `property-api`              |
-| Image tag mutability     | Immutable                   |
-| Image versioning         | Git commit SHA              |
-| Encryption               | AES256                      |
-| Scan on push             | Enabled at repository level |
-| Tagged image retention   | Latest 10                   |
-| Untagged image retention | 1 day                       |
-
-Image lifecycle policies reduce unnecessary storage accumulation. Images required for rollback must remain available in the registry.
-
-### Vulnerability Scan Results
-
-The initial image vulnerability scan completed successfully against the Linux AMD64 image manifest.
-
-| Severity |   Findings |
-| -------- | ---------: |
-| Critical | 0 reported |
-| High     |         15 |
-| Medium   |         11 |
-| Low      |          3 |
-| Total    |         29 |
-
-The findings require further review before the image can be considered security-validated.
-
----
-
-## 10. Infrastructure Deployment
+## 7. Infrastructure Deployment
 
 ### Prerequisites
 
-- Configured AWS CLI credentials.
-- Terraform.
-- Docker with WSL2 integration.
+- Configured AWS CLI credentials with infrastructure provisioning permissions.
+- Terraform and Docker.
 - Python and a virtual environment.
-- Access to the authorized sanitized property dataset.
+- Git and jq.
+- Access to the authorized sanitized JSONL dataset.
+- Existing GitHub Actions OIDC provider and `github-actions-deploy-role` in AWS IAM.
+- GitHub repository variable `AWS_DEPLOY_ROLE_ARN` containing the deployment role ARN.
 
-### Initialize Terraform
+The OIDC provider and original deployment role were established during Week 10 and remain external prerequisites. Week 12 Terraform manages the capstone-specific deployment policy.
 
-From the repository root:
+### Step 1 — Initialize Terraform
+
+Run from the repository root:
 
 ```bash
-cd week-12/terraform
+git switch main
+git pull --ff-only origin main
 
-cp terraform.tfvars.example terraform.tfvars
+cp week-12/terraform/terraform.tfvars.example \
+   week-12/terraform/terraform.tfvars
 
-terraform init
-terraform fmt
-terraform validate
+terraform -chdir=week-12/terraform init
+terraform -chdir=week-12/terraform validate
 ```
 
-### Review and Provision Infrastructure
+Configure `terraform.tfvars` with the appropriate alert email and full Git commit SHA.
 
 ```bash
-terraform plan -out=capstone.tfplan
-
-terraform show -no-color capstone.tfplan
-
-terraform apply capstone.tfplan
+git rev-parse HEAD
 ```
 
-Always review the execution plan before applying infrastructure changes.
+Example configuration:
 
-At the current implementation stage, Terraform provisions networking, DynamoDB, IAM roles, security groups, and the ECR repository.
+```hcl
+image_tag   = "REPLACE_WITH_FULL_GIT_COMMIT_SHA"
+alert_email = "YOUR_EMAIL@example.com"
+```
 
-The ALB and ECS service will be integrated in the next phase.
+The image tag must match the image published during bootstrapping.
 
-### Import the Sanitized Dataset
+### Step 2 — Bootstrap ECR
 
-From the repository root:
+The ECR repository must exist before ECS can launch the application image.
 
 ```bash
+terraform -chdir=week-12/terraform plan \
+  -target=aws_ecr_repository.property_api \
+  -out=bootstrap.tfplan
+
+terraform -chdir=week-12/terraform apply bootstrap.tfplan
+```
+
+Targeted provisioning is used only for the initial image bootstrap. The complete infrastructure is provisioned afterward.
+
+### Step 3 — Build and Publish the Initial Image
+
+```bash
+export AWS_REGION=us-east-1
+
+IMAGE_TAG=$(git rev-parse HEAD)
+
+ECR_URI=$(terraform -chdir=week-12/terraform \
+  output -raw ecr_repository_url)
+
+ECR_REGISTRY="${ECR_URI%%/*}"
+IMAGE_URI="${ECR_URI}:${IMAGE_TAG}"
+```
+
+Authenticate Docker:
+
+```bash
+aws ecr get-login-password --region "$AWS_REGION" \
+  | docker login \
+      --username AWS \
+      --password-stdin "$ECR_REGISTRY"
+```
+
+Build and publish:
+
+```bash
+docker build \
+  --platform linux/amd64 \
+  -t "$IMAGE_URI" \
+  propertylite/
+
+docker push "$IMAGE_URI"
+```
+
+Because ECR tags are immutable, reuse an existing image if the same commit SHA has already been published.
+
+Manual image publication is reserved for initial infrastructure bootstrapping. Subsequent application releases are managed by GitHub Actions.
+
+### Step 4 — Provision the Complete Infrastructure
+
+```bash
+terraform -chdir=week-12/terraform plan \
+  -out=capstone.tfplan
+
+terraform -chdir=week-12/terraform show \
+  -no-color capstone.tfplan
+
+terraform -chdir=week-12/terraform apply capstone.tfplan
+```
+
+Review the plan before applying changes.
+
+Confirm the SNS email subscription after provisioning.
+
+### Step 5 — Import the Sanitized Dataset
+
+Create and activate the Python environment if necessary:
+
+```bash
+python3 -m venv .venv
 source .venv/bin/activate
 
-python -m pip install -r week-12/scripts/requirements.txt
+python -m pip install \
+  -r week-12/scripts/requirements.txt
 ```
 
 Verify dataset integrity:
 
 ```bash
-cd ~/propertylite-data/sanitized
-
-sha256sum -c properties.jsonl.sha256
-
-cd ~/IDX-Exchange-AWS-Cloud
+(
+  cd ~/propertylite-data/sanitized
+  sha256sum -c properties.jsonl.sha256
+)
 ```
 
 Perform a dry run:
@@ -470,7 +367,7 @@ python week-12/scripts/import_dynamodb.py \
   --file ~/propertylite-data/sanitized/properties.jsonl
 ```
 
-Execute the import:
+Import the dataset:
 
 ```bash
 python week-12/scripts/import_dynamodb.py \
@@ -480,256 +377,287 @@ python week-12/scripts/import_dynamodb.py \
   --execute
 ```
 
-The import script validates the dataset schema and synthetic identifiers before writing records to DynamoDB.
+Existing records with matching primary keys are overwritten during import.
 
-Existing items with matching primary keys are overwritten during import.
-
-### Run the Application Locally
+### Step 6 — Validate the Application
 
 ```bash
-python -m pip install -r propertylite/requirements.txt
+APP_URL=$(terraform -chdir=week-12/terraform \
+  output -raw application_url)
 
-export AWS_REGION=us-east-1
-export DYNAMODB_TABLE=Properties
-export DYNAMODB_CITY_INDEX=city-index
+curl -fsS "$APP_URL/health" | jq
 
-python propertylite/app.py
+curl -fsS "$APP_URL/properties" | jq length
+
+curl -fsS "$APP_URL/properties?city=Sacramento" | jq
+
+curl -fsS "$APP_URL/properties/R100001" | jq
+
+curl -s -o /dev/null -w "%{http_code}\n" \
+  "$APP_URL/properties/R999999"
 ```
 
-The application uses the locally configured AWS credential chain to access DynamoDB.
+Expected results:
 
-No static AWS credentials are embedded in the application.
+- Healthy application response.
+- Up to 50 property records.
+- Successful city-based filtering.
+- Successful individual property retrieval.
+- HTTP 404 for nonexistent properties.
 
-### Build the Container Image
+Verify that two ECS tasks are running across separate Availability Zones and that the active ALB target group is healthy.
 
-Ensure the application source files are committed before generating the image tag.
+## 8. Continuous Integration and Deployment
 
-```bash
-IMAGE_TAG=$(git rev-parse HEAD)
-
-docker build \
-  --platform linux/amd64 \
-  -t "property-api:${IMAGE_TAG}" \
-  propertylite/
-```
-
-### Authenticate and Push to ECR
-
-```bash
-ECR_URI=$(terraform \
-  -chdir=week-12/terraform \
-  output -raw ecr_repository_url)
-
-ECR_REGISTRY="${ECR_URI%%/*}"
-
-IMAGE_URI="${ECR_URI}:${IMAGE_TAG}"
-
-aws ecr get-login-password \
-  --region us-east-1 \
-  | docker login \
-      --username AWS \
-      --password-stdin "$ECR_REGISTRY"
-
-docker tag "property-api:${IMAGE_TAG}" "$IMAGE_URI"
-
-docker push "$IMAGE_URI"
-```
-
-This manual image publication process is used for initial infrastructure bootstrapping. Subsequent application deployments will be automated through GitHub Actions.
-
----
-
-## 11. Troubleshooting and Lessons Learned
-
-### ECR Vulnerability Scanning and OCI Image Indexes
-
-**Issue**
-
-Attempting to retrieve or initiate a vulnerability scan using the image tag resulted in:
+GitHub Actions automates application releases when relevant changes are pushed to `main`.
 
 ```text
-ScanNotFoundException
-UnsupportedImageTypeException
+Push to main
+     |
+     v
+GitHub Actions
+     |
+     v
+AWS Authentication via OIDC
+     |
+     v
+Build Docker Image
+     |
+     v
+Push Immutable Git SHA Image to ECR
+     |
+     v
+Register ECS Task Definition
+     |
+     v
+ECS Blue/Green Deployment
+     |
+     v
+Validate Deployment
 ```
 
-ECR identified the unsupported media type as:
+No long-lived AWS access keys are stored in GitHub.
 
-```text
-application/vnd.oci.image.index.v1+json
-```
+The workflow is defined in [deploy.yml](../.github/workflows/deploy.yml).
 
-**Root Cause**
+### Infrastructure and Deployment Ownership
 
-The image tag referenced an OCI image index rather than an individual executable container image manifest.
+Terraform manages infrastructure resources and the initial ECS task definition. GitHub Actions manages subsequent application revisions.
 
-Docker BuildKit's default provenance attestations can produce an image index even when building for a single target platform.
+The ECS service ignores task definition changes in Terraform to prevent infrastructure operations from reverting application releases.
 
-**Resolution**
+Changes to task definition infrastructure settings require deliberate coordination with the deployment pipeline.
 
-Inspect the published image:
+ECS manages production listener traffic weights during blue/green deployments. Terraform ignores changes to the production listener rule action to avoid reverting traffic cutovers.
 
-```bash
-docker buildx imagetools inspect "$IMAGE_URI"
-```
+## 9. Security Architecture
 
-Extract the Linux AMD64 manifest digest:
+### IAM Roles
 
-```bash
-AMD64_DIGEST=$(docker buildx imagetools inspect \
-  "$IMAGE_URI" --raw \
-  | python3 -c '
-import json, sys
+| Role                           | Responsibility                                   |
+| ------------------------------ | ------------------------------------------------ |
+| ECS execution role             | Retrieve ECR images and publish CloudWatch logs  |
+| ECS application task role      | Read property records from DynamoDB              |
+| ECS infrastructure role        | Manage ALB routing during blue/green deployments |
+| GitHub Actions deployment role | Publish images and deploy ECS revisions          |
 
-index = json.load(sys.stdin)
+The application task role permits only the required DynamoDB read operations. Database modification and deletion permissions are not granted.
 
-for manifest in index["manifests"]:
-    platform = manifest.get("platform", {})
+### Network Security
 
-    if (
-        platform.get("os") == "linux"
-        and platform.get("architecture") == "amd64"
-    ):
-        print(manifest["digest"])
-        break
-')
-```
+| Security Group | Direction | Port | Source or Destination |
+| -------------- | --------- | ---: | --------------------- |
+| ALB            | Inbound   |   80 | 0.0.0.0/0             |
+| ALB            | Outbound  | 8080 | ECS security group    |
+| ECS            | Inbound   | 8080 | ALB security group    |
+| ECS            | Outbound  |  443 | IPv4 destinations     |
 
-Retrieve vulnerability findings using the platform-specific digest:
+ECS tasks run in private subnets without public IP addresses.
 
-```bash
-aws ecr describe-image-scan-findings \
-  --repository-name property-api \
-  --image-id imageDigest="$AMD64_DIGEST" \
-  --region us-east-1
-```
+The current training deployment uses public HTTP access. Access should be restricted to authorized clients when using licensed property data. HTTPS, authentication, and appropriate authorization controls would be required before a real production release.
 
-If no scan exists, initiate a basic scan using `aws ecr start-image-scan` with the same digest.
+### Container Security
 
-**Result**
+- Non-root application runtime.
+- Allowlist-based Docker build context.
+- No embedded property dataset or AWS credentials.
+- Immutable Git SHA image tags.
+- ECR vulnerability scanning.
+- ECR image lifecycle policies.
 
-The platform-specific scan returned `COMPLETE`.
+The initial image scan reported:
 
-This approach preserves the original immutable image tag and build provenance metadata without requiring the image to be rebuilt.
+| Severity |   Findings |
+| -------- | ---------: |
+| Critical | 0 reported |
+| High     |         15 |
+| Medium   |         11 |
+| Low      |          3 |
+| Total    |         29 |
 
-### Vulnerability Assessment and Residual Risk
+These findings represent the initial scanned image, not a security certification of subsequent releases.
 
-Amazon ECR identified 29 operating system vulnerability findings, including 15 high-severity findings distributed across the following packages:
+Comprehensive CVE remediation remains outside the capstone scope. Dependency updates, rescanning, and vulnerability-based deployment gates are recommended before production use.
 
-- OpenSSL: 9
-- util-linux: 4
-- glibc: 2
+## 10. Observability
 
-No critical-severity findings were reported.
+The final environment includes:
 
-The findings are documented as known security limitations of the current container image. Comprehensive CVE remediation and dependency auditing are deferred beyond the current capstone scope.
+- CloudWatch application logs with seven-day retention.
+- ECS CPU and memory utilization metrics.
+- ALB request counts, target health, and HTTP 5xx metrics.
+- A consolidated CloudWatch dashboard.
+- An ECS CPU utilization alarm.
+- SNS email notifications.
 
-The image is intended for a controlled training environment rather than unrestricted production use. Before a real production release, affected packages should be reviewed, updated where applicable, and rescanned.
+The CPU alarm uses a 70% threshold over two consecutive one-minute evaluation periods.
 
-Recommended future improvements include automated dependency auditing, periodic base image updates, and vulnerability-based CI/CD deployment gates.
+Metric collection and notification delivery were validated separately. Notification delivery was tested using a manually triggered alarm state.
 
-### Additional Engineering Decisions
+Supporting evidence:
 
-- Use allowlist-based sanitization instead of relying solely on removal of known sensitive columns.
-- Preserve the Week 4 synthetic listing identifier convention.
-- Use a DynamoDB GSI rather than scanning the entire table for city searches.
-- Preserve the existing API response types during database migration.
-- Separate ECS execution permissions from application permissions.
-- Reference security groups instead of dynamic task IP addresses.
-- Use immutable Git SHA image tags to support deployment traceability and rollback.
-- Run the application container as a non-root user.
+- [CloudWatch dashboard](evidence/cloudwatch-dashboard.png)
+- [Alarm history](evidence/cloudwatch-alarm-history.txt)
+- [SNS notification](evidence/sns-alarm-notification.png)
 
----
+## 11. Advanced Architecture Exercises
+
+### Blue/Green Deployment
+
+Native ECS blue/green deployment uses two ALB target groups and a five-minute bake period.
+
+New application revisions are deployed into the inactive target group, validated through health checks, and promoted to production before the previous revision is removed.
+
+| Measurement                      | Result               |
+| -------------------------------- | -------------------- |
+| Previous application version     | 1.2                  |
+| New application version          | 1.3                  |
+| GitHub Actions result            | Successful           |
+| ECS deployment result            | SUCCESSFUL           |
+| Previous target group            | Blue                 |
+| New target group                 | Green                |
+| Deployment duration              | 7 minutes 13 seconds |
+| Application health after cutover | OK                   |
+
+Rollback procedures are documented but were not exercised through an intentional failed deployment.
+
+See [Blue/Green Deployment Runbook](runbooks/blue-green-deployment.md).
+
+### Disaster Recovery
+
+Two recovery exercises were conducted:
+
+1. Automatic replacement of a stopped ECS task.
+2. Controlled evacuation of one Availability Zone, followed by restoration of multi-AZ placement.
+
+| Metric                                  | Task Recovery | Controlled AZ Evacuation |
+| --------------------------------------- | ------------- | ------------------------ |
+| Capacity recovery / evacuation duration | 151 seconds   | 523 seconds              |
+| Observed availability                   | 100%          | 100%                     |
+| Failed requests                         | 0             | 0                        |
+| Observed downtime                       | 0 seconds     | 0 seconds                |
+| Sampled data integrity                  | Passed        | Passed                   |
+
+All 1,449 HTTP requests recorded during the controlled evacuation and restoration monitoring period returned HTTP 200.
+
+Restoring the original multi-AZ distribution required a forced ECS deployment.
+
+The exercises demonstrated automatic task recovery and controlled single-AZ operation. They did not establish automatic failover during a complete AZ outage or a guaranteed recovery point objective.
+
+See [Disaster Recovery Runbook](runbooks/disaster-recovery.md).
 
 ## 12. Cost Management
 
-The infrastructure is designed to balance operational maturity with the cost constraints of a training environment.
-
-Cost management measures include:
+The architecture balances operational maturity with training costs through:
 
 - A single NAT Gateway.
-- Right-sized ECS Fargate tasks.
+- Right-sized Fargate tasks.
+- Configurable desired task count.
 - DynamoDB on-demand capacity.
 - A DynamoDB Gateway Endpoint.
 - ECR image lifecycle policies.
-- Configurable ECS desired task count.
-- Infrastructure teardown between extended development sessions.
+- Short CloudWatch log retention.
+- Infrastructure teardown after validation.
 
-Primary billable components include NAT Gateway usage, public IPv4 addresses, DynamoDB requests and storage, backups, ECR storage, and future ALB and Fargate resources.
+Primary billable components include NAT Gateway usage, public IPv4 addresses, ALB usage, Fargate compute, DynamoDB storage and requests, point-in-time recovery, ECR storage, and CloudWatch usage.
 
-The infrastructure is not intended to remain running indefinitely after capstone validation.
+Blue/green deployments temporarily increase compute consumption while both application revisions are running.
 
----
+Final Cost Explorer review remains pending billing data availability.
 
 ## 13. Infrastructure Teardown
 
-From the Terraform directory:
+**Warning:** Teardown deletes the DynamoDB table, ECR repository and images, ECS infrastructure, monitoring resources, and other resources managed by the Week 12 Terraform state.
 
-```bash
-cd week-12/terraform
+Before proceeding, retain:
 
-terraform plan -destroy
-```
-
-Review the resources scheduled for deletion before proceeding:
-
-```bash
-terraform destroy
-```
-
-Teardown removes resources managed by the Week 12 Terraform configuration, including the DynamoDB table and ECR repository.
-
-Stored property records and container images will be deleted.
-
-Before teardown, retain:
-
-- The validated sanitized JSONL dataset.
-- The dataset checksum.
-- Application source code.
+- The sanitized JSONL dataset and checksum.
+- Committed application source code.
 - Terraform configuration.
-- Deployment and validation evidence.
+- Deployment and recovery evidence.
+- Required local Terraform variable values.
 
-The existing GitHub OIDC provider and deployment role are currently external to the Week 12 Terraform state and are not removed by this teardown.
+Review the destruction plan:
 
----
+```bash
+terraform -chdir=week-12/terraform plan \
+  -destroy \
+  -out=destroy.tfplan
+```
 
-## 14. Validation and Evidence
+Execute only after reviewing the plan:
 
-Implementation evidence is maintained in the `week-12/evidence/` directory.
+```bash
+terraform -chdir=week-12/terraform apply destroy.tfplan
+```
 
-Evidence covers the following areas:
+Verify remaining managed resources:
 
-| Area                   | Validation                                               |
-| ---------------------- | -------------------------------------------------------- |
-| Networking             | VPC, subnets, NAT Gateway, routes, VPC endpoint          |
-| Database               | Table configuration, GSI, record counts, query results   |
-| IAM                    | Allowed and denied permission simulations                |
-| Network Security       | ALB and ECS security group rules                         |
-| Container              | Non-root execution, image contents, health endpoint      |
-| ECR                    | Image metadata, lifecycle policy, vulnerability findings |
-| Infrastructure as Code | Terraform validation and convergence                     |
+```bash
+terraform -chdir=week-12/terraform state list
+```
 
-Screenshots and CLI reports must not expose credentials, sensitive property records, or unnecessary account identifiers.
+The existing GitHub OIDC provider and original deployment role are external prerequisites and are not removed by Week 12 teardown.
 
----
+Do not manually delete unrelated resources or previous internship infrastructure.
 
-## 15. Remaining Implementation
+## 14. Engineering Decisions and Limitations
 
-The remaining capstone phases include:
+| Decision or Limitation           | Rationale                                                                        |
+| -------------------------------- | -------------------------------------------------------------------------------- |
+| DynamoDB instead of RDS          | Managed storage and straightforward property lookup patterns                     |
+| Single NAT Gateway               | Lower training costs at the expense of AZ-level outbound connectivity resilience |
+| Two Fargate tasks                | Multi-AZ availability with limited compute expenditure                           |
+| Immutable image tags             | Deployment traceability and rollback support                                     |
+| GitHub OIDC                      | Avoid long-lived deployment credentials                                          |
+| Native ECS blue/green            | Health-validated application revision replacement                                |
+| Local Terraform state            | Simplified individual training environment                                       |
+| Public HTTP endpoint             | Training configuration; not suitable for unrestricted production use             |
+| Documented image vulnerabilities | Comprehensive remediation deferred beyond capstone scope                         |
+| Read-only recovery workload      | Sampled integrity verified; actual RPO not established                           |
 
-- Provision the Application Load Balancer and target groups.
-- Deploy ECS Fargate tasks into private subnets.
-- Validate end-to-end API connectivity.
-- Adapt the GitHub Actions OIDC deployment pipeline.
-- Configure CloudWatch dashboards, alarms, and SNS notifications.
-- Implement and demonstrate blue/green deployment.
-- Simulate infrastructure failure and document recovery behavior.
-- Complete infrastructure teardown and redeployment validation.
-- Record the final architecture walkthrough.
-- Complete SAA-C03 practice examinations and document weak domains.
+## 15. Validation and Deliverables
 
-The final deployment will be considered complete when the infrastructure is reproducible through Terraform, application deployments are automated, monitoring is operational, and the selected operational maturity exercises have been demonstrated and documented.
+Implementation evidence is maintained in the [evidence directory](evidence/).
 
----
+| Deliverable                            | Status                               |
+| -------------------------------------- | ------------------------------------ |
+| Architecture document and diagram      | Complete                             |
+| Consolidated Terraform configuration   | Complete                             |
+| DynamoDB migration                     | Complete                             |
+| Multi-AZ ECS deployment                | Complete                             |
+| Automated CI/CD deployment             | Complete                             |
+| Monitoring and notification validation | Complete                             |
+| Blue/green deployment exercise         | Complete                             |
+| Disaster recovery exercises            | Complete with documented limitations |
+| Clean teardown and redeployment        | Pending                              |
+| Final cost review and billing evidence | Pending                              |
+| Recorded walkthrough                   | Pending                              |
+| SAA-C03 practice exam results          | Pending                              |
+
+### Recorded Walkthrough
+
+Pending recording.
 
 ## References
 
@@ -737,6 +665,6 @@ The final deployment will be considered complete when the infrastructure is repr
 - [AWS DynamoDB Documentation](https://docs.aws.amazon.com/dynamodb/)
 - [AWS ECR Documentation](https://docs.aws.amazon.com/ecr/)
 - [AWS VPC Documentation](https://docs.aws.amazon.com/vpc/)
+- [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)
 - [Terraform AWS Provider](https://registry.terraform.io/providers/hashicorp/aws/latest/docs)
 - [Docker Build Documentation](https://docs.docker.com/build/)
-- [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)

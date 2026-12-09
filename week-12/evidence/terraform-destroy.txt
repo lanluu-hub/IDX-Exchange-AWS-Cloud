@@ -1,0 +1,146 @@
+module.vpc.aws_route_table_association.private[1]: Destroying... [id=rtbassoc-0b4d2924d5ed769e2]
+module.vpc.aws_route_table_association.public[1]: Destroying... [id=rtbassoc-0e27495e91497dca8]
+aws_iam_role_policy.github_deploy: Destroying... [id=github-actions-deploy-role:propertylite-production-github-deploy]
+aws_ecr_lifecycle_policy.property_api: Destroying... [id=property-api]
+aws_cloudwatch_dashboard.property_api: Destroying... [id=propertylite-production-dashboard]
+module.vpc.aws_route.private_nat_gateway[0]: Destroying... [id=r-rtb-067fa91291d0c3bd71080289494]
+module.vpc.aws_default_security_group.this[0]: Destroying... [id=sg-0efeaaf63c4907cb2]
+aws_sns_topic_subscription.email: Destroying... [id=arn:aws:sns:us-east-1:456421176448:propertylite-production-alerts:48b1f0ea-b9ae-4d69-8943-bf9ec0295592]
+aws_vpc_security_group_egress_rule.ecs_https: Destroying... [id=sgr-07d036140ea012924]
+module.vpc.aws_default_network_acl.this[0]: Destroying... [id=acl-05c2aad7830e1d30b]
+module.vpc.aws_default_network_acl.this[0]: Destruction complete after 0s
+module.vpc.aws_default_security_group.this[0]: Destruction complete after 0s
+module.vpc.aws_route.public_internet_gateway[0]: Destroying... [id=r-rtb-0347deecf83eb63681080289494]
+module.vpc.aws_default_route_table.default[0]: Destroying... [id=rtb-0c170667702fb2be5]
+module.vpc.aws_default_route_table.default[0]: Destruction complete after 0s
+module.vpc.aws_route_table_association.private[0]: Destroying... [id=rtbassoc-085d8dd30138015a6]
+aws_ecr_lifecycle_policy.property_api: Destruction complete after 1s
+aws_iam_role_policy.github_deploy: Destruction complete after 1s
+aws_vpc_security_group_ingress_rule.ecs_from_alb: Destroying... [id=sgr-0a37470c5893d59e2]
+aws_vpc_security_group_ingress_rule.alb_http: Destroying... [id=sgr-0cf4b77ef9a09ea68]
+aws_cloudwatch_dashboard.property_api: Destruction complete after 1s
+aws_vpc_security_group_egress_rule.alb_to_ecs: Destroying... [id=sgr-030ee3c364ea2c6ee]
+aws_sns_topic_subscription.email: Destruction complete after 1s
+module.vpc.aws_route_table_association.public[0]: Destroying... [id=rtbassoc-07dfbf352cdb0a4ab]
+aws_vpc_security_group_egress_rule.ecs_https: Destruction complete after 1s
+aws_vpc_endpoint.dynamodb: Destroying... [id=vpce-094750e9cb592bcef]
+module.vpc.aws_route_table_association.private[1]: Destruction complete after 1s
+module.vpc.aws_route_table_association.public[1]: Destruction complete after 1s
+aws_cloudwatch_metric_alarm.high_cpu: Destroying... [id=propertylite-production-high-cpu]
+module.vpc.aws_route_table_association.private[0]: Destruction complete after 1s
+aws_vpc_security_group_ingress_rule.ecs_from_alb: Destruction complete after 0s
+aws_vpc_security_group_ingress_rule.alb_http: Destruction complete after 0s
+aws_vpc_security_group_egress_rule.alb_to_ecs: Destruction complete after 0s
+module.vpc.aws_route.public_internet_gateway[0]: Destruction complete after 1s
+aws_cloudwatch_metric_alarm.high_cpu: Destruction complete after 0s
+aws_sns_topic.alerts: Destroying... [id=arn:aws:sns:us-east-1:456421176448:propertylite-production-alerts]
+aws_ecs_service.property_api: Destroying... [id=arn:aws:ecs:us-east-1:456421176448:service/training-cluster/property-api-service]
+module.vpc.aws_route.private_nat_gateway[0]: Destruction complete after 1s
+module.vpc.aws_nat_gateway.this[0]: Destroying... [id=nat-0d65cf0f115cb4163]
+module.vpc.aws_route_table_association.public[0]: Destruction complete after 0s
+module.vpc.aws_route_table.public[0]: Destroying... [id=rtb-0347deecf83eb6368]
+aws_sns_topic.alerts: Destruction complete after 0s
+aws_vpc_endpoint.dynamodb: Still destroying... [id=vpce-094750e9cb592bcef, 00m10s elapsed]
+aws_ecs_service.property_api: Still destroying... [id=arn:aws:ecs:us-east-1:456421176448:service/training-cluster/property-api-service, 00m10s elapsed]
+module.vpc.aws_nat_gateway.this[0]: Still destroying... [id=nat-0d65cf0f115cb4163, 00m10s elapsed]
+module.vpc.aws_route_table.public[0]: Still destroying... [id=rtb-0347deecf83eb6368, 00m10s elapsed]
+aws_vpc_endpoint.dynamodb: Destruction complete after 11s
+module.vpc.aws_route_table.private[0]: Destroying... [id=rtb-067fa91291d0c3bd7]
+module.vpc.aws_route_table.private[0]: Destruction complete after 0s
+aws_ecs_service.property_api: Still destroying... [id=arn:aws:ecs:us-east-1:456421176448:service/training-cluster/property-api-service, 00m20s elapsed]
+module.vpc.aws_nat_gateway.this[0]: Still destroying... [id=nat-0d65cf0f115cb4163, 00m20s elapsed]
+module.vpc.aws_route_table.public[0]: Still destroying... [id=rtb-0347deecf83eb6368, 00m20s elapsed]
+module.vpc.aws_route_table.public[0]: Destruction complete after 21s
+aws_ecs_service.property_api: Still destroying... [id=arn:aws:ecs:us-east-1:456421176448:service/training-cluster/property-api-service, 00m30s elapsed]
+module.vpc.aws_nat_gateway.this[0]: Still destroying... [id=nat-0d65cf0f115cb4163, 00m30s elapsed]
+aws_ecs_service.property_api: Still destroying... [id=arn:aws:ecs:us-east-1:456421176448:service/training-cluster/property-api-service, 00m40s elapsed]
+module.vpc.aws_nat_gateway.this[0]: Still destroying... [id=nat-0d65cf0f115cb4163, 00m40s elapsed]
+aws_ecs_service.property_api: Still destroying... [id=arn:aws:ecs:us-east-1:456421176448:service/training-cluster/property-api-service, 00m50s elapsed]
+module.vpc.aws_nat_gateway.this[0]: Still destroying... [id=nat-0d65cf0f115cb4163, 00m50s elapsed]
+aws_ecs_service.property_api: Still destroying... [id=arn:aws:ecs:us-east-1:456421176448:service/training-cluster/property-api-service, 01m00s elapsed]
+module.vpc.aws_nat_gateway.this[0]: Still destroying... [id=nat-0d65cf0f115cb4163, 01m00s elapsed]
+aws_ecs_service.property_api: Still destroying... [id=arn:aws:ecs:us-east-1:456421176448:service/training-cluster/property-api-service, 01m10s elapsed]
+module.vpc.aws_nat_gateway.this[0]: Still destroying... [id=nat-0d65cf0f115cb4163, 01m10s elapsed]
+module.vpc.aws_nat_gateway.this[0]: Destruction complete after 1m11s
+module.vpc.aws_eip.nat[0]: Destroying... [id=eipalloc-0c0720da2aa5b7e3c]
+module.vpc.aws_eip.nat[0]: Destruction complete after 1s
+module.vpc.aws_internet_gateway.this[0]: Destroying... [id=igw-0596f3e517402b994]
+aws_ecs_service.property_api: Still destroying... [id=arn:aws:ecs:us-east-1:456421176448:service/training-cluster/property-api-service, 01m20s elapsed]
+module.vpc.aws_internet_gateway.this[0]: Still destroying... [id=igw-0596f3e517402b994, 00m10s elapsed]
+aws_ecs_service.property_api: Still destroying... [id=arn:aws:ecs:us-east-1:456421176448:service/training-cluster/property-api-service, 01m30s elapsed]
+module.vpc.aws_internet_gateway.this[0]: Still destroying... [id=igw-0596f3e517402b994, 00m20s elapsed]
+aws_ecs_service.property_api: Still destroying... [id=arn:aws:ecs:us-east-1:456421176448:service/training-cluster/property-api-service, 01m40s elapsed]
+module.vpc.aws_internet_gateway.this[0]: Still destroying... [id=igw-0596f3e517402b994, 00m30s elapsed]
+aws_ecs_service.property_api: Still destroying... [id=arn:aws:ecs:us-east-1:456421176448:service/training-cluster/property-api-service, 01m50s elapsed]
+module.vpc.aws_internet_gateway.this[0]: Still destroying... [id=igw-0596f3e517402b994, 00m40s elapsed]
+aws_ecs_service.property_api: Still destroying... [id=arn:aws:ecs:us-east-1:456421176448:service/training-cluster/property-api-service, 02m00s elapsed]
+module.vpc.aws_internet_gateway.this[0]: Still destroying... [id=igw-0596f3e517402b994, 00m50s elapsed]
+aws_ecs_service.property_api: Still destroying... [id=arn:aws:ecs:us-east-1:456421176448:service/training-cluster/property-api-service, 02m10s elapsed]
+module.vpc.aws_internet_gateway.this[0]: Still destroying... [id=igw-0596f3e517402b994, 01m00s elapsed]
+aws_ecs_service.property_api: Still destroying... [id=arn:aws:ecs:us-east-1:456421176448:service/training-cluster/property-api-service, 02m20s elapsed]
+module.vpc.aws_internet_gateway.this[0]: Still destroying... [id=igw-0596f3e517402b994, 01m10s elapsed]
+aws_ecs_service.property_api: Still destroying... [id=arn:aws:ecs:us-east-1:456421176448:service/training-cluster/property-api-service, 02m30s elapsed]
+module.vpc.aws_internet_gateway.this[0]: Still destroying... [id=igw-0596f3e517402b994, 01m20s elapsed]
+aws_ecs_service.property_api: Still destroying... [id=arn:aws:ecs:us-east-1:456421176448:service/training-cluster/property-api-service, 02m40s elapsed]
+module.vpc.aws_internet_gateway.this[0]: Still destroying... [id=igw-0596f3e517402b994, 01m30s elapsed]
+aws_ecs_service.property_api: Still destroying... [id=arn:aws:ecs:us-east-1:456421176448:service/training-cluster/property-api-service, 02m50s elapsed]
+module.vpc.aws_internet_gateway.this[0]: Still destroying... [id=igw-0596f3e517402b994, 01m40s elapsed]
+aws_ecs_service.property_api: Still destroying... [id=arn:aws:ecs:us-east-1:456421176448:service/training-cluster/property-api-service, 03m00s elapsed]
+module.vpc.aws_internet_gateway.this[0]: Still destroying... [id=igw-0596f3e517402b994, 01m50s elapsed]
+aws_ecs_service.property_api: Still destroying... [id=arn:aws:ecs:us-east-1:456421176448:service/training-cluster/property-api-service, 03m10s elapsed]
+module.vpc.aws_internet_gateway.this[0]: Still destroying... [id=igw-0596f3e517402b994, 02m00s elapsed]
+aws_ecs_service.property_api: Still destroying... [id=arn:aws:ecs:us-east-1:456421176448:service/training-cluster/property-api-service, 03m20s elapsed]
+module.vpc.aws_internet_gateway.this[0]: Still destroying... [id=igw-0596f3e517402b994, 02m10s elapsed]
+aws_ecs_service.property_api: Destruction complete after 3m25s
+aws_iam_role_policy.ecs_dynamodb_read: Destroying... [id=propertylite-production-ecs-task-role:propertylite-production-dynamodb-read]
+aws_iam_role_policy_attachment.ecs_infrastructure: Destroying... [id=propertylite-production-ecs-infrastructure-role/arn:aws:iam::aws:policy/AmazonECSInfrastructureRolePolicyForLoadBalancers]
+aws_iam_role_policy_attachment.ecs_execution: Destroying... [id=propertylite-production-ecs-execution-role/arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy]
+aws_ecs_cluster.property_api: Destroying... [id=arn:aws:ecs:us-east-1:456421176448:cluster/training-cluster]
+aws_security_group.ecs: Destroying... [id=sg-01c9f5ba71498c182]
+module.vpc.aws_subnet.private[1]: Destroying... [id=subnet-041f2c0cfda1cab18]
+aws_lb_listener_rule.production: Destroying... [id=arn:aws:elasticloadbalancing:us-east-1:456421176448:listener-rule/app/propertylite-production-alb/86acc4399086528d/24d1ccf6e2921280/7c4e6e84b8b514bf]
+module.vpc.aws_subnet.private[0]: Destroying... [id=subnet-0ae3c792edb91eac8]
+aws_ecs_task_definition.property_api: Destroying... [id=property-api]
+aws_ecs_task_definition.property_api: Destruction complete after 0s
+aws_cloudwatch_log_group.property_api: Destroying... [id=/ecs/property-api]
+aws_ecs_cluster.property_api: Destruction complete after 0s
+aws_ecr_repository.property_api: Destroying... [id=property-api]
+aws_iam_role_policy.ecs_dynamodb_read: Destruction complete after 0s
+aws_iam_role_policy_attachment.ecs_infrastructure: Destruction complete after 0s
+aws_dynamodb_table.properties: Destroying... [id=Properties]
+aws_lb_listener_rule.production: Destruction complete after 0s
+aws_iam_role.ecs_task: Destroying... [id=propertylite-production-ecs-task-role]
+aws_iam_role_policy_attachment.ecs_execution: Destruction complete after 0s
+aws_iam_role.ecs_infrastructure: Destroying... [id=propertylite-production-ecs-infrastructure-role]
+aws_lb_listener.http: Destroying... [id=arn:aws:elasticloadbalancing:us-east-1:456421176448:listener/app/propertylite-production-alb/86acc4399086528d/24d1ccf6e2921280]
+aws_lb_listener.http: Destruction complete after 0s
+aws_iam_role.ecs_execution: Destroying... [id=propertylite-production-ecs-execution-role]
+aws_cloudwatch_log_group.property_api: Destruction complete after 0s
+aws_lb_target_group.property_api["blue"]: Destroying... [id=arn:aws:elasticloadbalancing:us-east-1:456421176448:targetgroup/propertylite-production-blue/90e7a7036d59d402]
+aws_iam_role.ecs_task: Destruction complete after 0s
+aws_lb_target_group.property_api["green"]: Destroying... [id=arn:aws:elasticloadbalancing:us-east-1:456421176448:targetgroup/propertylite-production-green/e3bcfd1afd0e4526]
+aws_lb_target_group.property_api["blue"]: Destruction complete after 0s
+aws_iam_role.ecs_infrastructure: Destruction complete after 0s
+aws_lb.property_api: Destroying... [id=arn:aws:elasticloadbalancing:us-east-1:456421176448:loadbalancer/app/propertylite-production-alb/86acc4399086528d]
+aws_ecr_repository.property_api: Destruction complete after 0s
+aws_iam_role.ecs_execution: Destruction complete after 0s
+aws_lb_target_group.property_api["green"]: Destruction complete after 0s
+module.vpc.aws_subnet.private[0]: Destruction complete after 0s
+module.vpc.aws_subnet.private[1]: Destruction complete after 1s
+aws_security_group.ecs: Destruction complete after 1s
+module.vpc.aws_internet_gateway.this[0]: Still destroying... [id=igw-0596f3e517402b994, 02m20s elapsed]
+aws_dynamodb_table.properties: Destruction complete after 7s
+aws_lb.property_api: Still destroying... [id=arn:aws:elasticloadbalancing:us-east-1:...tylite-production-alb/86acc4399086528d, 00m10s elapsed]
+module.vpc.aws_internet_gateway.this[0]: Still destroying... [id=igw-0596f3e517402b994, 02m30s elapsed]
+aws_lb.property_api: Destruction complete after 17s
+module.vpc.aws_subnet.public[0]: Destroying... [id=subnet-02fa15a79f0ef7e0b]
+module.vpc.aws_subnet.public[1]: Destroying... [id=subnet-06b08441d428584b0]
+aws_security_group.alb: Destroying... [id=sg-03c3b9631ca505de1]
+aws_security_group.alb: Destruction complete after 1s
+module.vpc.aws_subnet.public[1]: Destruction complete after 1s
+module.vpc.aws_subnet.public[0]: Destruction complete after 1s
+module.vpc.aws_internet_gateway.this[0]: Destruction complete after 2m36s
+module.vpc.aws_vpc.this[0]: Destroying... [id=vpc-0fced44a6c160ee71]
+module.vpc.aws_vpc.this[0]: Destruction complete after 1s
+
+Apply complete! Resources: 0 added, 0 changed, 49 destroyed.
