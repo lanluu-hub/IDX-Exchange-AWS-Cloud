@@ -25,3 +25,5 @@ task_memory    = 512
 desired_count  = 2
 
 dynamodb_table_name = "Properties"
+
+# image_tag = "REPLACE_WITH_FULL_GIT_COMMIT_SHA"

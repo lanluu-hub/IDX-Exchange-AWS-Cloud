@@ -82,3 +82,53 @@ output "ecr_repository_arn" {
   description = "ARN used for deployment IAM permissions"
   value       = aws_ecr_repository.property_api.arn
 }
+
+output "alb_dns_name" {
+  description = "Public DNS name of the PropertyLite ALB"
+  value       = aws_lb.property_api.dns_name
+}
+
+output "application_url" {
+  description = "Base URL for the PropertyLite API"
+  value       = "http://${aws_lb.property_api.dns_name}"
+}
+
+output "alb_arn" {
+  description = "Application Load Balancer ARN"
+  value       = aws_lb.property_api.arn
+}
+
+output "alb_listener_arn" {
+  description = "Production HTTP listener ARN"
+  value       = aws_lb_listener.http.arn
+}
+
+output "blue_target_group_arn" {
+  description = "Primary deployment target group"
+  value       = aws_lb_target_group.property_api["blue"].arn
+}
+
+output "green_target_group_arn" {
+  description = "Secondary deployment target group"
+  value       = aws_lb_target_group.property_api["green"].arn
+}
+
+output "ecs_cluster_name" {
+  description = "ECS cluster name"
+  value       = aws_ecs_cluster.property_api.name
+}
+
+output "ecs_service_name" {
+  description = "ECS service name"
+  value       = aws_ecs_service.property_api.name
+}
+
+output "ecs_task_definition_arn" {
+  description = "Initial ECS task definition revision"
+  value       = aws_ecs_task_definition.property_api.arn
+}
+
+output "cloudwatch_log_group" {
+  description = "Application log group"
+  value       = aws_cloudwatch_log_group.property_api.name
+}

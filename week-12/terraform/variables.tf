@@ -74,3 +74,13 @@ variable "dynamodb_table_name" {
   type        = string
   default     = "Properties"
 }
+
+variable "image_tag" {
+  description = "Immutable ECR image tag for the initial ECS deployment"
+  type        = string
+
+  validation {
+    condition     = can(regex("^[0-9a-f]{40}$", var.image_tag))
+    error_message = "The image tag must be a full Git commit SHA."
+  }
+}
