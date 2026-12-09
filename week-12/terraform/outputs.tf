@@ -137,3 +137,18 @@ output "github_actions_role_arn" {
   description = "IAM role used by GitHub Actions"
   value       = data.aws_iam_role.github_actions.arn
 }
+
+output "cloudwatch_dashboard_name" {
+  description = "PropertyLite monitoring dashboard"
+  value       = aws_cloudwatch_dashboard.property_api.dashboard_name
+}
+
+output "cpu_alarm_name" {
+  description = "ECS CPU utilization alarm"
+  value       = aws_cloudwatch_metric_alarm.high_cpu.alarm_name
+}
+
+output "sns_alert_topic_arn" {
+  description = "SNS topic for infrastructure alerts"
+  value       = aws_sns_topic.alerts.arn
+}
