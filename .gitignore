@@ -1,0 +1,32 @@
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+crash.log
+
+# Credentials and environment variables
+.env
+.env.*
+!.env.example
+*.pem
+
+# Python
+__pycache__/
+.venv/
+
+# IDX property datasets
+rets_property.sql
+week-12/data/
+
+# Database exports
+*.sql.gz
+*.sql.bak
+*.dump
+*.csv.gz
+
+# Local credentials
+*.key
+.envrc
