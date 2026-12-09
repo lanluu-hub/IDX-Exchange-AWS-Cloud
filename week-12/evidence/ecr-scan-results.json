@@ -1,0 +1,8 @@
+{
+    "Status": "COMPLETE",
+    "Findings": {
+        "HIGH": 15,
+        "MEDIUM": 11,
+        "LOW": 3
+    }
+}
