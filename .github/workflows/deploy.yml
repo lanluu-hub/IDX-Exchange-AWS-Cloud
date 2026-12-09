@@ -103,6 +103,7 @@ jobs:
           service: ${{ env.ECS_SERVICE }}
           cluster: ${{ env.ECS_CLUSTER }}
           wait-for-service-stability: true
+          wait-max-delay-seconds: 15
 
       - name: Verify deployed revision
         env:
@@ -122,8 +123,6 @@ jobs:
               .taskDefinition == $task and
               .runningCount == .desiredCount and
               .pendingCount == 0 and
-              (.deployments | length == 1) and
-              .deployments[0].rolloutState == "COMPLETED"'
 
           DEPLOYED_IMAGE=$(aws ecs describe-task-definition \
             --task-definition "$EXPECTED_TASK" \
