@@ -1,0 +1,57 @@
+data.aws_caller_identity.current: Reading...
+data.aws_iam_role.github_actions: Reading...
+aws_cloudwatch_log_group.property_api: Refreshing state... [id=/ecs/property-api]
+aws_ecr_repository.property_api: Refreshing state... [id=property-api]
+aws_ecs_cluster.property_api: Refreshing state... [id=arn:aws:ecs:us-east-1:456421176448:cluster/training-cluster]
+module.vpc.aws_vpc.this[0]: Refreshing state... [id=vpc-0fced44a6c160ee71]
+aws_dynamodb_table.properties: Refreshing state... [id=Properties]
+data.aws_caller_identity.current: Read complete after 0s [id=456421176448]
+data.aws_iam_policy_document.ecs_task_trust: Reading...
+data.aws_iam_policy_document.ecs_task_trust: Read complete after 0s [id=529466631]
+aws_iam_role.ecs_execution: Refreshing state... [id=propertylite-production-ecs-execution-role]
+aws_iam_role.ecs_task: Refreshing state... [id=propertylite-production-ecs-task-role]
+data.aws_iam_role.github_actions: Read complete after 0s [id=github-actions-deploy-role]
+aws_ecr_lifecycle_policy.property_api: Refreshing state... [id=property-api]
+aws_iam_role_policy_attachment.ecs_execution: Refreshing state... [id=propertylite-production-ecs-execution-role/arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy]
+aws_ecs_task_definition.property_api: Refreshing state... [id=property-api]
+data.aws_iam_policy_document.dynamodb_read: Reading...
+data.aws_iam_policy_document.dynamodb_read: Read complete after 0s [id=405032550]
+aws_iam_role_policy.ecs_dynamodb_read: Refreshing state... [id=propertylite-production-ecs-task-role:propertylite-production-dynamodb-read]
+module.vpc.aws_default_network_acl.this[0]: Refreshing state... [id=acl-05c2aad7830e1d30b]
+module.vpc.aws_default_route_table.default[0]: Refreshing state... [id=rtb-0c170667702fb2be5]
+module.vpc.aws_route_table.private[0]: Refreshing state... [id=rtb-067fa91291d0c3bd7]
+module.vpc.aws_default_security_group.this[0]: Refreshing state... [id=sg-0efeaaf63c4907cb2]
+module.vpc.aws_subnet.public[0]: Refreshing state... [id=subnet-02fa15a79f0ef7e0b]
+module.vpc.aws_internet_gateway.this[0]: Refreshing state... [id=igw-0596f3e517402b994]
+module.vpc.aws_subnet.public[1]: Refreshing state... [id=subnet-06b08441d428584b0]
+aws_security_group.alb: Refreshing state... [id=sg-03c3b9631ca505de1]
+aws_security_group.ecs: Refreshing state... [id=sg-01c9f5ba71498c182]
+aws_lb_target_group.property_api["blue"]: Refreshing state... [id=arn:aws:elasticloadbalancing:us-east-1:456421176448:targetgroup/propertylite-production-blue/90e7a7036d59d402]
+module.vpc.aws_route_table.public[0]: Refreshing state... [id=rtb-0347deecf83eb6368]
+aws_lb_target_group.property_api["green"]: Refreshing state... [id=arn:aws:elasticloadbalancing:us-east-1:456421176448:targetgroup/propertylite-production-green/e3bcfd1afd0e4526]
+module.vpc.aws_subnet.private[1]: Refreshing state... [id=subnet-041f2c0cfda1cab18]
+module.vpc.aws_subnet.private[0]: Refreshing state... [id=subnet-0ae3c792edb91eac8]
+module.vpc.aws_eip.nat[0]: Refreshing state... [id=eipalloc-0c0720da2aa5b7e3c]
+aws_vpc_security_group_ingress_rule.alb_http: Refreshing state... [id=sgr-0cf4b77ef9a09ea68]
+module.vpc.aws_route.public_internet_gateway[0]: Refreshing state... [id=r-rtb-0347deecf83eb63681080289494]
+module.vpc.aws_route_table_association.public[0]: Refreshing state... [id=rtbassoc-07dfbf352cdb0a4ab]
+module.vpc.aws_route_table_association.public[1]: Refreshing state... [id=rtbassoc-0e27495e91497dca8]
+aws_vpc_security_group_ingress_rule.ecs_from_alb: Refreshing state... [id=sgr-0a37470c5893d59e2]
+aws_vpc_security_group_egress_rule.ecs_https: Refreshing state... [id=sgr-07d036140ea012924]
+aws_vpc_security_group_egress_rule.alb_to_ecs: Refreshing state... [id=sgr-030ee3c364ea2c6ee]
+aws_lb.property_api: Refreshing state... [id=arn:aws:elasticloadbalancing:us-east-1:456421176448:loadbalancer/app/propertylite-production-alb/86acc4399086528d]
+aws_vpc_endpoint.dynamodb: Refreshing state... [id=vpce-094750e9cb592bcef]
+module.vpc.aws_nat_gateway.this[0]: Refreshing state... [id=nat-0d65cf0f115cb4163]
+module.vpc.aws_route_table_association.private[0]: Refreshing state... [id=rtbassoc-085d8dd30138015a6]
+module.vpc.aws_route_table_association.private[1]: Refreshing state... [id=rtbassoc-0b4d2924d5ed769e2]
+module.vpc.aws_route.private_nat_gateway[0]: Refreshing state... [id=r-rtb-067fa91291d0c3bd71080289494]
+aws_lb_listener.http: Refreshing state... [id=arn:aws:elasticloadbalancing:us-east-1:456421176448:listener/app/propertylite-production-alb/86acc4399086528d/24d1ccf6e2921280]
+aws_ecs_service.property_api: Refreshing state... [id=arn:aws:ecs:us-east-1:456421176448:service/training-cluster/property-api-service]
+data.aws_iam_policy_document.github_deploy: Reading...
+data.aws_iam_policy_document.github_deploy: Read complete after 0s [id=3136453956]
+aws_iam_role_policy.github_deploy: Refreshing state... [id=github-actions-deploy-role:propertylite-production-github-deploy]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
