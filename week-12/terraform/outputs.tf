@@ -152,3 +152,8 @@ output "sns_alert_topic_arn" {
   description = "SNS topic for infrastructure alerts"
   value       = aws_sns_topic.alerts.arn
 }
+
+output "alb_production_rule_arn" {
+  description = "ALB production traffic routing rule"
+  value       = aws_lb_listener_rule.production.arn
+}
