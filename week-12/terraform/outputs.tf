@@ -32,3 +32,18 @@ output "dynamodb_endpoint_id" {
   description = "DynamoDB Gateway VPC endpoint ID"
   value       = aws_vpc_endpoint.dynamodb.id
 }
+
+output "dynamodb_table_name" {
+  description = "PropertyLite DynamoDB table name"
+  value       = aws_dynamodb_table.properties.name
+}
+
+output "dynamodb_table_arn" {
+  description = "ARN of the PropertyLite DynamoDB table"
+  value       = aws_dynamodb_table.properties.arn
+}
+
+output "dynamodb_city_index_name" {
+  description = "Index used for city-based property queries"
+  value       = "city-index"
+}
