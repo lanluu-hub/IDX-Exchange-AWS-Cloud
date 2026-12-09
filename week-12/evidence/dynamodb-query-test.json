@@ -1,0 +1,24 @@
+{
+    "Count": 50,
+    "ScannedCount": 50,
+    "LastEvaluatedKey": {
+        "city_normalized": {
+            "S": "sacramento"
+        },
+        "L_ListingID": {
+            "S": "R132766"
+        }
+    },
+    "ConsumedCapacity": {
+        "TableName": "Properties",
+        "CapacityUnits": 1.0,
+        "Table": {
+            "CapacityUnits": 0.0
+        },
+        "GlobalSecondaryIndexes": {
+            "city-index": {
+                "CapacityUnits": 1.0
+            }
+        }
+    }
+}

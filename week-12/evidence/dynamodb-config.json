@@ -1,0 +1,38 @@
+{
+    "TableName": "Properties",
+    "Status": "ACTIVE",
+    "BillingMode": "PAY_PER_REQUEST",
+    "KeySchema": [
+        {
+            "AttributeName": "L_ListingID",
+            "KeyType": "HASH"
+        }
+    ],
+    "AttributeDefinitions": [
+        {
+            "AttributeName": "L_ListingID",
+            "AttributeType": "S"
+        },
+        {
+            "AttributeName": "city_normalized",
+            "AttributeType": "S"
+        }
+    ],
+    "Indexes": [
+        {
+            "Name": "city-index",
+            "Status": "ACTIVE",
+            "Keys": [
+                {
+                    "AttributeName": "city_normalized",
+                    "KeyType": "HASH"
+                },
+                {
+                    "AttributeName": "L_ListingID",
+                    "KeyType": "RANGE"
+                }
+            ],
+            "Projection": "ALL"
+        }
+    ]
+}

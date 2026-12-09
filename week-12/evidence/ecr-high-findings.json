@@ -1,0 +1,167 @@
+[
+    {
+        "CVE": "CVE-2026-107496",
+        "Severity": "HIGH",
+        "Package": [
+            "openssl"
+        ],
+        "Version": [
+            "3.5.9-1~deb13u1"
+        ],
+        "Reference": "https://nvd.nist.gov/vuln/detail/CVE-2026-107496"
+    },
+    {
+        "CVE": "CVE-2026-95692",
+        "Severity": "HIGH",
+        "Package": [
+            "openssl"
+        ],
+        "Version": [
+            "3.5.9-1~deb13u1"
+        ],
+        "Reference": "https://nvd.nist.gov/vuln/detail/CVE-2026-95692"
+    },
+    {
+        "CVE": "CVE-2026-107493",
+        "Severity": "HIGH",
+        "Package": [
+            "openssl"
+        ],
+        "Version": [
+            "3.5.9-1~deb13u1"
+        ],
+        "Reference": "https://nvd.nist.gov/vuln/detail/CVE-2026-107493"
+    },
+    {
+        "CVE": "CVE-2026-78410",
+        "Severity": "HIGH",
+        "Package": [
+            "util-linux"
+        ],
+        "Version": [
+            "2.41.5-0+deb13u1"
+        ],
+        "Reference": "https://nvd.nist.gov/vuln/detail/CVE-2026-78410"
+    },
+    {
+        "CVE": "CVE-2026-124709",
+        "Severity": "HIGH",
+        "Package": [
+            "openssl"
+        ],
+        "Version": [
+            "3.5.9-1~deb13u1"
+        ],
+        "Reference": "https://nvd.nist.gov/vuln/detail/CVE-2026-124709"
+    },
+    {
+        "CVE": "CVE-2026-136270",
+        "Severity": "HIGH",
+        "Package": [
+            "glibc"
+        ],
+        "Version": [
+            "2.41-12+deb13u5"
+        ],
+        "Reference": "https://nvd.nist.gov/vuln/detail/CVE-2026-136270"
+    },
+    {
+        "CVE": "CVE-2026-88823",
+        "Severity": "HIGH",
+        "Package": [
+            "openssl"
+        ],
+        "Version": [
+            "3.5.9-1~deb13u1"
+        ],
+        "Reference": "https://nvd.nist.gov/vuln/detail/CVE-2026-88823"
+    },
+    {
+        "CVE": "CVE-2026-95691",
+        "Severity": "HIGH",
+        "Package": [
+            "openssl"
+        ],
+        "Version": [
+            "3.5.9-1~deb13u1"
+        ],
+        "Reference": "https://nvd.nist.gov/vuln/detail/CVE-2026-95691"
+    },
+    {
+        "CVE": "CVE-2026-78408",
+        "Severity": "HIGH",
+        "Package": [
+            "util-linux"
+        ],
+        "Version": [
+            "2.41.5-0+deb13u1"
+        ],
+        "Reference": "https://nvd.nist.gov/vuln/detail/CVE-2026-78408"
+    },
+    {
+        "CVE": "CVE-2026-84243",
+        "Severity": "HIGH",
+        "Package": [
+            "glibc"
+        ],
+        "Version": [
+            "2.41-12+deb13u5"
+        ],
+        "Reference": "https://nvd.nist.gov/vuln/detail/CVE-2026-84243"
+    },
+    {
+        "CVE": "CVE-2026-78409",
+        "Severity": "HIGH",
+        "Package": [
+            "util-linux"
+        ],
+        "Version": [
+            "2.41.5-0+deb13u1"
+        ],
+        "Reference": "https://nvd.nist.gov/vuln/detail/CVE-2026-78409"
+    },
+    {
+        "CVE": "CVE-2026-84786",
+        "Severity": "HIGH",
+        "Package": [
+            "openssl"
+        ],
+        "Version": [
+            "3.5.9-1~deb13u1"
+        ],
+        "Reference": "https://nvd.nist.gov/vuln/detail/CVE-2026-84786"
+    },
+    {
+        "CVE": "CVE-2026-76642",
+        "Severity": "HIGH",
+        "Package": [
+            "util-linux"
+        ],
+        "Version": [
+            "2.41.5-0+deb13u1"
+        ],
+        "Reference": "https://nvd.nist.gov/vuln/detail/CVE-2026-76642"
+    },
+    {
+        "CVE": "CVE-2026-121482",
+        "Severity": "HIGH",
+        "Package": [
+            "openssl"
+        ],
+        "Version": [
+            "3.5.9-1~deb13u1"
+        ],
+        "Reference": "https://nvd.nist.gov/vuln/detail/CVE-2026-121482"
+    },
+    {
+        "CVE": "CVE-2026-107494",
+        "Severity": "HIGH",
+        "Package": [
+            "openssl"
+        ],
+        "Version": [
+            "3.5.9-1~deb13u1"
+        ],
+        "Reference": "https://nvd.nist.gov/vuln/detail/CVE-2026-107494"
+    }
+]
