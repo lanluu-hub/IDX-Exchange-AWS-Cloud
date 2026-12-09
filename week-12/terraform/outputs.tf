@@ -67,3 +67,18 @@ output "ecs_security_group_id" {
   description = "Security group ID for ECS tasks"
   value       = aws_security_group.ecs.id
 }
+
+output "ecr_repository_name" {
+  description = "Name of the PropertyLite ECR repository"
+  value       = aws_ecr_repository.property_api.name
+}
+
+output "ecr_repository_url" {
+  description = "URI used to push PropertyLite container images"
+  value       = aws_ecr_repository.property_api.repository_url
+}
+
+output "ecr_repository_arn" {
+  description = "ARN used for deployment IAM permissions"
+  value       = aws_ecr_repository.property_api.arn
+}

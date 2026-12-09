@@ -1,0 +1,8 @@
+# Exclude everything by default
+**
+
+# Allow only application build files
+!Dockerfile
+!.dockerignore
+!app.py
+!requirements.txt
