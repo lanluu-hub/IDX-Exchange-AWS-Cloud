@@ -1,0 +1,698 @@
+[
+    {
+        "name": "CVE-2026-107496",
+        "description": "Issue summary: Encrypting a CMS message to an EC certificate whose group order is 1 may cause CMS_encrypt() or CMS_encrypt_ex() to loop indefinitely. Impact summary: An attacker able to supply the recipient certificate to an application performing CMS encryption can cause that application to loop indefinitely, consuming CPU and resulting in Denial of Service. CWE: CWE-835: Loop with Unreachable Exit Condition ('Infinite Loop') Description: CMS_encrypt() and CMS_encrypt_ex() encrypt a message to one or more recipient certificates and, for an EC recipient, generate an ephemeral key in the recipient's group. If the certificate declares a group order of 1, random scalar generation can only produce zero. The key generation routine then retries without limit while waiting for a nonzero private scalar, so the call never returns. The OpenSSL TLS and QUIC implementations do not use this path. An application is exposed only if it calls CMS_encrypt() or CMS_encrypt_ex() with a recipient certificate whose EC parameters are attacker-controlled. Certificates with normal EC group orders do not trigger the loop. OpenSSL 4.0 and later reject unknown explicit EC groups in default builds. These versions are affected only when configured with the enable-ec_explicit_curves option. The result is a hang that consumes a CPU core until the process is interrupted, a Denial of Service. The severity is Low because the attacker must supply the recipient certificate and the application must choose to encrypt to it; ordinary CMS encryption to trusted recipients is unaffected. The fix makes EC key generation fail when the group has no valid nonzero private scalar, instead of retrying indefinitely. FIPS impact: no The FIPS modules in 4.1, 4.0, 3.5 and 3.0 are not affected. The FIPS provider does not support arbitrary explicit EC domain parameters, so an order-1 group is rejected during key import before the vulnerable key generation path is reached.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-107496",
+        "severity": "HIGH",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "7.5"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+            },
+            {
+                "key": "package_version",
+                "value": "3.5.9-1~deb13u1"
+            },
+            {
+                "key": "package_name",
+                "value": "openssl"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-95692",
+        "description": "Issue summary: Setting an AES-GCM-SIV IV shorter than the expected nonce length via EVP_CipherInit_ex() may trigger a heap out-of-bounds read. Supplying a longer IV is silently truncated instead of rejected. Impact summary: An application passing a caller-supplied IV of the wrong length may crash or read beyond its buffer. Because trailing IV bytes are ignored, an attacker who knows one message and tag may forge messages under a different IV. CWE: CWE-125: Out-of-bounds Read Description: AES-GCM-SIV copies the caller-supplied IV or nonce into its internal state using a copy whose length is taken from the expected nonce size rather than from the length the caller actually provided. When the caller passes a shorter IV, the copy reads past the end of the caller's buffer; AddressSanitizer confirms a heap out-of-bounds read reached through EVP_CipherInit_ex() into ossl_aes_gcm_siv_init(). When the caller passes a longer IV, the implementation silently discards the trailing bytes instead of rejecting the length. The truncation breaks the binding between the IV and the computed authentication tag. An attacker who has observed a message and its tag under one IV can produce a message and tag that verify under a different IV whose first bytes match, since the surplus bytes never influence the computation. The message itself is unchanged, so this is a failure of IV commitment rather than a classic existential forgery. Only applications that call EVP_CipherInit_ex() (or the equivalent provider cipher initialization) with an IV length other than the standard 12 bytes for AES-GCM-SIV are affected. The severity is limited because the out-of-bounds read is small and attacker-controlled only in length, and the forgery requires an unusual IV length choice by the application. FIPS impact: no The FIPS modules are not affected by this issue, as AES-GCM-SIV is not an approved algorithm.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-95692",
+        "severity": "HIGH",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "7.5"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+            },
+            {
+                "key": "package_version",
+                "value": "3.5.9-1~deb13u1"
+            },
+            {
+                "key": "package_name",
+                "value": "openssl"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-107493",
+        "description": "Issue summary: When an application passes a stack to PEM_X509_INFO_read_bio_ex() to add entries to, and reading fails, OpenSSL frees every entry in the stack, both the old ones and any new ones, but leaves them in the stack. Impact summary: An application that passes an existing stack to PEM_X509_INFO_read_bio_ex() and keeps using it after a failed read may use memory that was already freed. This can cause a crash or, in principle, memory corruption. Malformed PEM data can make the read fail, but only applications that pass an existing stack are affected, and OpenSSL itself does not do this. CWE: CWE-416: Use After Free Description: PEM_X509_INFO_read_bio_ex() reads certificates, CRLs and private keys from PEM data and adds them to a stack of X509_INFO structures. If the application passes a stack that is not NULL, the function adds the new entries to it and must leave the entries that are already there unchanged. If reading fails, the function frees every entry in the stack. This includes the entries that were there before the call, and the entries added by the call. It does not remove these entries from the stack, so the stack keeps pointers to freed memory. The failure can happen at any point, even before any entry was added. A PEM item with invalid content is enough. This also happens if the stack was empty: entries added before the failure are freed but stay in the stack. An application that then reads or frees the stack will use memory that was already freed. This can crash the application or, in principle, corrupt memory. Only applications that pass a stack that is not NULL are affected. OpenSSL itself never does this. Its own callers, including the code that TLS uses to load CA certificates, always pass NULL. When the stack is NULL, the function frees only the entries that it created itself, which is safe. We expect that very few applications pass an existing stack. An attacker can make the read fail with malformed PEM data, but cannot make an application pass an existing stack. The same problem affects PEM_X509_INFO_read_bio(), PEM_X509_INFO_read() and PEM_X509_INFO_read_ex(), which use the same code. OpenSSL 1.1.1 and 1.0.2 have only the first two of these functions. FIPS impact: no The affected code is outside the FIPS module boundary.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-107493",
+        "severity": "HIGH",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "7.7"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:H"
+            },
+            {
+                "key": "package_version",
+                "value": "3.5.9-1~deb13u1"
+            },
+            {
+                "key": "package_name",
+                "value": "openssl"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-126765",
+        "description": "The glob functions in the GNU C Library versions 2.44 and earlier may free the same heap block twice when a memory allocation fails while glob prepends the directory name to the names it matched. The names already rewritten are freed, but their pointers stay in the result vector, and the error path frees them again with globfree. The allocation must fail after at least one name has been rewritten, so the issue can only be reached when the process is already close to its memory limit, for example under an address space limit (RLIMIT_AS) or on a 32-bit system. The attacker needs control to make the result large enough to make the program or service run out of memory, either by controlling the glob pattern and having knowledge of the filesystem layout or through other means. This issue affects all architectures and ABIs supported by the GNU C Library.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-126765",
+        "severity": "LOW",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "3.7"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L"
+            },
+            {
+                "key": "package_version",
+                "value": "2.41-12+deb13u5"
+            },
+            {
+                "key": "package_name",
+                "value": "glibc"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-88822",
+        "description": "Issue summary: QUIC, when performing automated peer detection, may allow uninitialized stack data to leak into the received address which is then used as the destination for outgoing packets. Impact summary: Applications using QUIC's automated peer detection mechanism may receive an invalid address, leading to connection loss and disclosure of uninitialized stack data to an attacker observing the outgoing network traffic. CWE: CWE-457 (Use of Uninitialized Variable) Description: The OpenSSL QUIC stack contains a feature in which, when using an already connected socket, it will auto-detect the peer address during the SSL handshake. This feature uses the getpeername() function, passing a buffer of sufficient length to hold any supported address family, but passes a buffer length that is only sized such that larger addresses, such as IPv6, cannot be retrieved. The getpeername() function however, still returns the full address length, which is accepted as the valid input buffer length, leading to the address buffer containing uninitialized stack data instead of the actual peer address. The invalid peer address is then used as destination for the outgoing packets which leads to a connectivity breakage and a leakage of the uninitialized stack data to passive network observers. FIPS impact: no The FIPS modules in 4.0, 3.6, 3.5, 3.4, and 3.0 are not affected by this CVE as the affected protocol is not implemented in the FIPS module.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-88822",
+        "severity": "MEDIUM",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "6.5"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+            },
+            {
+                "key": "package_version",
+                "value": "3.5.9-1~deb13u1"
+            },
+            {
+                "key": "package_name",
+                "value": "openssl"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-115819",
+        "description": "Calling the wide scanf family of functions (swscanf, fwscanf, wscanf, vswscanf, vfwscanf and vwscanf) with a %s or %[ conversion without the 'l' length modifier in the GNU C Library version 2.2 to version 2.44 writes an extra null byte one past the end of the destination array when the converted multibyte string and its terminating null byte exactly fill that array. These conversions store each wide input character into the caller's char array as a multibyte sequence. The conversion ends with the sequence that returns to the initial shift state, which also stores the terminating null byte, and the functions then append a second null byte. A destination sized for the converted string and one terminator, as the C standard requires the caller to provide, is therefore written one byte past its end. The out-of-bounds byte is always a null byte, which may corrupt adjacent data or crash the process. An attacker who supplies the input can trigger the overflow with a string whose converted length exactly fills the destination. The narrow scanf functions, the %ls and %l[ conversions into a wchar_t array, and the 'a' and 'm' allocation modifiers are not affected, and storing a wide scanf conversion into a narrow char array is uncommon. This issue affects all architectures and ABIs supported by the GNU C Library.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-115819",
+        "severity": "MEDIUM",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "4.8"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:L"
+            },
+            {
+                "key": "package_version",
+                "value": "2.41-12+deb13u5"
+            },
+            {
+                "key": "package_name",
+                "value": "glibc"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-91094",
+        "description": "A directory traversal bug was discovered when unpacking 3.0 (quilt) source packages, where the packaging tarball could contain the quilt database directory (.pc) with attacker controlled symlinks, where that in combination with patches that would fail to apply, could be used to make the code used to restore the backup files to either modify or remove the files pointed to by the attacker controlled symlinks.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-91094",
+        "severity": "MEDIUM",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "5.5"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N"
+            },
+            {
+                "key": "package_version",
+                "value": "1.22.22"
+            },
+            {
+                "key": "package_name",
+                "value": "dpkg"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-100290",
+        "description": "The regcomp and regexec functions in the GNU C Library version 2.3 to version 2.44 may read freed memory and free the same heap block twice when a memory allocation fails while a regular expression is compiled or matched. The re_dfa_add_node (the NFA node table) and build_range_exp (bracket ranges) grow several arrays with consecutive realloc calls and store the new pointers only after all of them succeed. When a later call fails, the pattern buffer keeps pointers to blocks that were already freed, and the error cleanup frees them again. In regexec, the back-reference cache (match_ctx_add_entry) frees its array when a realloc fails but keeps the pointer, which is freed again on the error path. An attacker does not need to supply a crafted regular expression: patterns large enough to grow these arrays are common. The failure has to hit a specific allocation, though, so the issue can only be reached when the system is already under memory pressure. An attacker who supplies the pattern or the subject string has little control over which allocation fails, so the expected impact is a crash of the process. This issue affects all architectures and ABIs supported by the GNU C Library.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-100290",
+        "severity": "LOW",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "3.7"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L"
+            },
+            {
+                "key": "package_version",
+                "value": "2.41-12+deb13u5"
+            },
+            {
+                "key": "package_name",
+                "value": "glibc"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-78410",
+        "description": "A flaw was found in util-linux. Restricted bind mounts take the source path from fstab but do not pin that source before the privileged mount. A local unprivileged user who can replace the authorized source or a writable ancestor can redirect SUID mount(8) to bind another host directory. If the fstab entry also sets X-mount.owner, X-mount.group, or X-mount.mode, root then changes ownership or mode on that redirected inode.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-78410",
+        "severity": "HIGH",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "7.8"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+            },
+            {
+                "key": "package_version",
+                "value": "2.41.5-0+deb13u1"
+            },
+            {
+                "key": "package_name",
+                "value": "util-linux"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-135901",
+        "description": "A flaw was found in shadow-utils. The newgidmap and newuidmap utilities validate that a caller-supplied file descriptor refers to a directory on the /proc filesystem by comparing device numbers, then open a file by name relative to that directory to write privileged group/user ID mapping data. A local, unprivileged user can use Linux user and mount namespaces to bind-mount an attacker-chosen file over the expected path, defeating the device-number check and causing the helper to overwrite the first five bytes of the attacker-chosen file with fixed content.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-135901",
+        "severity": "MEDIUM",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "4.4"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:L"
+            },
+            {
+                "key": "package_version",
+                "value": "4.17.4-2"
+            },
+            {
+                "key": "package_name",
+                "value": "shadow"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-124709",
+        "description": "Issue summary: A QUIC server that rejects a stream opened by the peer may retain that stream's state for the lifetime of the connection if the peer resets the stream before the rejection is signalled, even though the peer's stream credit is returned. Impact summary: A remote client that completes a QUIC handshake can repeatedly open and reset streams, causing server memory to grow without bound until the process runs out of memory and every connection on it is lost. This is a Denial of Service. CWE: CWE-401: Missing Release of Memory after Effective Lifetime Description: QUIC servers track each stream the peer opens. When the incoming stream policy rejects a stream, OpenSSL schedules a STOP_SENDING frame, marks the stream deleted and returns the peer's stream credit. A deleted stream is collected only once its receive part is fully drained, which for a rejected stream means the STOP_SENDING has been acknowledged. If the peer sends RESET_STREAM first, the reset cancels the pending STOP_SENDING, so it is never sent or acknowledged and the stream is never collected. The default configuration reaches this path. Once a connection has a default stream, meaning the application has read from or written to the connection as the tutorial server does, the effective incoming stream policy rejects streams the application does not accept. Applications that set the REJECT policy explicitly are affected too. Each retained stream costs about 300 bytes, and the peer's stream credit window paces how quickly they accumulate. A client that keeps the connection open and keeps opening and resetting streams grows server memory without bound. The severity is Low because growth is slow, needs a long-lived connection, and causes no memory corruption or disclosure. FIPS impact: no The affected code is outside the FIPS module boundary.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-124709",
+        "severity": "HIGH",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "7.5"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+            },
+            {
+                "key": "package_version",
+                "value": "3.5.9-1~deb13u1"
+            },
+            {
+                "key": "package_name",
+                "value": "openssl"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-136270",
+        "description": "The OUTPUT_CHARSET environment variable is not sanitized and is passed to AT_SECURE programs in the GNU C Library versions from 2.2 to 2.44, which may allow an attacker to pass a crafted value for the environment variable, resulting in a privilege escalation. The attacker must have access to influence the environment on the target system to exploit this, and must also have access to execute standard setuid programs on that system.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-136270",
+        "severity": "HIGH",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "7.8"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+            },
+            {
+                "key": "package_version",
+                "value": "2.41-12+deb13u5"
+            },
+            {
+                "key": "package_name",
+                "value": "glibc"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-88823",
+        "description": "Issue summary: The AES-GCM-SIV implementation treats a zero-length Additional Authenticated Data (AAD) update as a reset of all the AAD supplied so far, instead of leaving the AAD unchanged. An application that supplies its AAD in several fragments, one of which is empty, therefore produces or verifies messages whose authentication tag does not cover the AAD supplied before the empty fragment. Impact summary: Data an application intended to authenticate alongside a message is silently left unauthenticated. An attacker can forge the AAD of such a message. CWE: CWE-325: Missing Cryptographic Step Description: An application passing AAD in multiple chunks of which some have zero length will have the previous AAD chunks effectively unauthenticated. Also, on context re-initialisation, the AAD was not reset, which meant that any AAD accumulated from the previous context usage were also included in the AAD of the new message. The fix makes a zero-length AAD update a no-op and clears any accumulated AAD whenever the context is re-initialised with a key or a nonce. A re-initialisation that only changes parameters keeps the AAD. FIPS impact: no The FIPS modules are not affected, as AES-GCM-SIV is not a FIPS approved algorithm and is implemented only in the default provider, outside the OpenSSL FIPS module boundary.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-88823",
+        "severity": "HIGH",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "7.5"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N"
+            },
+            {
+                "key": "package_version",
+                "value": "3.5.9-1~deb13u1"
+            },
+            {
+                "key": "package_name",
+                "value": "openssl"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-95691",
+        "description": "Issue summary: A retransmitted QUIC CRYPTO frame can release packet storage while the TLS record layer retains a direct pointer into that storage causing use after free. Impact summary: A malicious QUIC server can cause a heap-use-after-free read in the OpenSSL QUIC client. The server can also identify one allocator-adjacent byte through the client's protected Handshake response. CWE: CWE-416: Use After Free Description: During CRYPTO stream processing, a pointer into the first frame's memory on the stream is lent to the TLS handshake processing. The memory must remain stable until it is processed and released. However the processing of retransmitted CRYPTO frames could release the memory if the retransmitted frame fully overlapped the existing frame. This then causes use-after-free read when the TLS handshake processing continues. The use-after-free read can lead to a Denial-of-Service of the client application or a minor leak of information about the heap memory contents that might be overwritten with other data, subsequently allocated by the application, to the peer. FIPS impact: no The FIPS module is not affected as the QUIC implementation is outside of the OpenSSL FIPS module boundary.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-95691",
+        "severity": "HIGH",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "8.1"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:H"
+            },
+            {
+                "key": "package_version",
+                "value": "3.5.9-1~deb13u1"
+            },
+            {
+                "key": "package_name",
+                "value": "openssl"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-121758",
+        "description": "Converting crafted ISO-2022-CN-EXT input in the GNU C Library version 2.2 through 2.44 may result in the converter reading past the end of the input buffer, causing the calling application to crash. When the ISO-2022-CN-EXT decoder encounters an invalid input byte sequence like '\\x0e' it ends up advancing the pointer tracking the read buffer position twice. If this sequence is at the end of the input buffer, the decoder may then end up reading past the bounds of the input buffer. To exploit this, the input and encoding needs to be attacker controlled.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-121758",
+        "severity": "MEDIUM",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "5.9"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+            },
+            {
+                "key": "package_version",
+                "value": "2.41-12+deb13u5"
+            },
+            {
+                "key": "package_name",
+                "value": "glibc"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-124024",
+        "description": "Converting crafted input from UCS-4 to IBM1390 or IBM1399 character encoding, in the GNU C Library version 2.3.3 and later may result in the converter reading past the end of the input buffer, causing the calling application to crash. When converting from UCS-4, these encoders may encounter a combining base such as U+00E6 and jump ahead by 4 bytes to check the next UCS-4 code point. The check for end of buffer however does not account for this, which may result in a buffer overread if the following code point has less than 4 bytes remaining. Exploitation of this bug not only requires attacker control of input and encoding, but also strict control over layout of the input in memory.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-124024",
+        "severity": "MEDIUM",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "5.9"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+            },
+            {
+                "key": "package_version",
+                "value": "2.41-12+deb13u5"
+            },
+            {
+                "key": "package_name",
+                "value": "glibc"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-78408",
+        "description": "The nsenter --join-cgroup option opens the target cgroup.procs file as root and leaves that file descriptor open across later namespace and credential changes and across execve(). Because the kernel checks later cgroup migrations using the credentials from the original open, a program run in an attacker-controlled target can inherit root's ability to move host processes between cgroups. After a privileged operator uses --join-cgroup against that target, an unprivileged user can migrate and terminate unrelated root processes.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-78408",
+        "severity": "HIGH",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "7.9"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:L/AC:L/PR:L/UI:R/S:C/C:N/I:H/A:H"
+            },
+            {
+                "key": "package_version",
+                "value": "2.41.5-0+deb13u1"
+            },
+            {
+                "key": "package_name",
+                "value": "util-linux"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-84243",
+        "description": "The gettext family of functions in the GNU C Library version 2.0 and later accept LANGUAGE environment variable entries that contain '/' or that are equal to \"..\", unless the program is setuid or setgid (AT_SECURE). An attacker who can set LANGUAGE in the environment of a program that uses gettext can make it load a message catalog (.mo file) from an arbitrary location in the file system. A crafted .mo file can crash the program through out-of-range offsets, or supply translations whose format directives do not match the arguments passed by the program. That causes undefined behaviour in the printf family of functions and may allow arbitrary code execution with the privileges of the program. The safety of message catalogs relies on them being installed in trusted, read-only locations, and the directory traversal bypasses this. The fix for CVE-2014-0475 rejects \"..\" path components in locale names passed to setlocale or taken from the LC_ALL, LC_* and LANG environment variables. gettext reads LANGUAGE directly and appends each colon-separated entry to the message catalog directory, so that fix did not cover LANGUAGE. LANGUAGE is only used when the LC_MESSAGES locale is not \"C\", \"C.<encoding>\" or \"POSIX\", so the attacker must also be able to select another installed locale, for example through LANG or LC_ALL. Exploitation also requires that the attacker can place the crafted file in a location readable by the target program, and that the environment crosses a trust boundary without the program running as AT_SECURE. An example is an SSH server that accepts LANGUAGE and LANG from clients through the AcceptEnv directive and restricts an account to a forced command; the attacker may use this to escape the restriction.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-84243",
+        "severity": "HIGH",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "7.0"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H"
+            },
+            {
+                "key": "package_version",
+                "value": "2.41-12+deb13u5"
+            },
+            {
+                "key": "package_name",
+                "value": "glibc"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-78409",
+        "description": "The X-mount.subdir option uses a detached-tree fast path on Linux 6.15 and later and passes the configured subdirectory to open_tree() with AT_SYMLINK_NOFOLLOW. That flag does not stop intermediate symlink traversal or keep resolution inside the newly mounted filesystem. A local unprivileged user with an fstab-authorized X-mount.subdir entry can attach a host path at the intended mountpoint.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-78409",
+        "severity": "HIGH",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "7.0"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H"
+            },
+            {
+                "key": "package_version",
+                "value": "2.41.5-0+deb13u1"
+            },
+            {
+                "key": "package_name",
+                "value": "util-linux"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-3184",
+        "description": "A flaw was found in util-linux. Improper hostname canonicalization in the `login(1)` utility, when invoked with the `-h` option, can modify the supplied remote hostname before setting `PAM_RHOST`. A remote attacker could exploit this by providing a specially crafted hostname, potentially bypassing host-based Pluggable Authentication Modules (PAM) access control rules that rely on fully qualified domain names. This could lead to unauthorized access.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-3184",
+        "severity": "MEDIUM",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "5.3"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N"
+            },
+            {
+                "key": "package_version",
+                "value": "2.41.5-0+deb13u1"
+            },
+            {
+                "key": "package_name",
+                "value": "util-linux"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-35190",
+        "description": "Issue summary: A server configured with the Suite B certificate flag through SSL_CTX_set_cert_flags() and with TLS 1.3 enabled may read past the end of a fixed group list when it processes a ClientHello whose supported_groups and key_share contain no Suite B group. Impact summary: A remote client can send a ClientHello that makes the server read past the end of a static array. The values read are never returned to the client, so no memory is disclosed; on builds with sanitizers or hardened allocators the read may crash the process, causing Denial of Service. CWE: CWE-125: Out-of-bounds Read Description: When the Suite B certificate flag is set, OpenSSL restricts the accepted groups to P-256 and P-384 by substituting a fixed two-element list for the configured group list. The tuple machinery used for key-share selection was not updated for this substitution: tls1_get_group_tuples() still returns the configured tuples, which by default describe eight groups. The server-side walk in tls_parse_ctos_key_share() then advances through the two-element list using those tuple counts without checking the cumulative offset against the number of groups present. Only applications that call SSL_CTX_set_cert_flags() with SSL_CERT_FLAG_SUITEB_128_LOS and leave TLS 1.3 enabled are affected. The openssl s_server -suiteB_128 option sets an X.509 verification parameter instead, so the stock command line server is not vulnerable. Default configurations do not reach this code. A client that offers only groups outside the Suite B set, such as X25519, forces every tuple to be walked and the read to run past the array. The bytes read are compared against client group IDs and never sent back, so no memory is disclosed. On builds with address sanitizers or hardened allocators the read can abort the process; in ordinary release builds it reads a few bytes of adjacent constant data. FIPS impact: no The affected code is outside the FIPS module boundary.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-35190",
+        "severity": "MEDIUM",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "5.3"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+            },
+            {
+                "key": "package_version",
+                "value": "3.5.9-1~deb13u1"
+            },
+            {
+                "key": "package_name",
+                "value": "openssl"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-121757",
+        "description": "Converting crafted CP949 input to UTF-8 character encoding and ignoring invalid characters, in the GNU C Library version 2.1 or later may result in the converter reading past the end of the input buffer, causing the calling application to crash. When the CP949 decoder encounters an invalid input byte sequence like '\\xa2\\xe8' it ends up advancing the pointer tracking the read buffer position twice. If //IGNORE is set on the destination encoding and this sequence is at the end of the input buffer, the decoder may then end up reading past the bounds of the input buffer. To exploit this, the target iconv function needs to set //IGNORE on the destination of the conversion and the input and encoding needs to be attacker controlled.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-121757",
+        "severity": "MEDIUM",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "5.9"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+            },
+            {
+                "key": "package_version",
+                "value": "2.41-12+deb13u5"
+            },
+            {
+                "key": "package_name",
+                "value": "glibc"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-84786",
+        "description": "Issue summary: A DANE-enabled TLS client may crash by dereferencing a NULL pointer when processing an unusual combination of certificate and TLSA records. Impact summary: The impact is limited to a client crash (potential Denial of Service). CWE: CWE-476: NULL Pointer Dereference Description: A DANE-enabled TLS client that supports TLSA records with at least one of the PKIX-TA(0) or PKIX-EE(1) usages alongside the DANE-TA(2) usage may crash by dereferencing a NULL pointer if the server claims a trusted CA's certificate to be its end-entity certificate and has an unusual mix of associated TLSA records. DANE SMTP clients should not be affected since only the DANE-TA(2) and DANE-EE(3) TLSA record usages are specified applicable in SMTP. For example, the Postfix MTA is not affected, while the Exim MTA does not at present use OpenSSL's DANE implementation. Use of DANE in validation of RFC7250 raw public keys (RPKs) is also unaffected, as these only use DANE-EE(3) TLSA records. Only applications that support combining the DANE PKI with a traditional PKI are potentially affected. A DANE-enabled browser or similar, that uses OpenSSL's DANE API could be affected. FIPS impact: no The DANE API is outside the FIPS module boundary.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-84786",
+        "severity": "HIGH",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "7.5"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+            },
+            {
+                "key": "package_version",
+                "value": "3.5.9-1~deb13u1"
+            },
+            {
+                "key": "package_name",
+                "value": "openssl"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-76642",
+        "description": "util-linux versions through 2.41.5 and 2.42.2 fail to check mount helper exit status before running post-mount hooks, allowing unprivileged users to execute privileged operations on pre-existing filesystems. Attackers can exploit X-mount.idmap or X-mount.owner hooks to clone filesystems with inherited suid bits or modify target inode permissions after a helper fails, achieving privilege escalation.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-76642",
+        "severity": "HIGH",
+        "attributes": [
+            {
+                "key": "CVSS4_SCORE",
+                "value": "8.5"
+            },
+            {
+                "key": "CVSS4_VECTOR",
+                "value": "CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+            },
+            {
+                "key": "package_version",
+                "value": "2.41.5-0+deb13u1"
+            },
+            {
+                "key": "package_name",
+                "value": "util-linux"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-121482",
+        "description": "Issue summary: Verifying a maliciously crafted CMS or PKCS#7 SignedData message with CRL checking enabled may consume excessive CPU time, growing with the square of the message size. Impact summary: An attacker who can submit a CMS or PKCS#7 SignedData message to an application that verifies it with CRL checking enabled can occupy a CPU core for seconds to minutes, causing Denial of Service. Applications that leave CRL checking disabled are not affected. CWE: CWE-407: Inefficient Algorithmic Complexity Description: With CRL checking enabled, OpenSSL compares each CRL distribution point of a certificate against the issuing distribution point of every candidate CRL. For a nameRelativeToCRLIssuer distribution point, the full name is the CRL issuer name with the relative name appended. Since the change that deferred this computation, crl_crldp_check() rebuilds that full name for each candidate CRL and frees it again. CMS_verify() and PKCS7_verify() take both the distribution points and the candidate CRLs from the message, and this scoring runs before any signature is checked. An application is exposed only if it sets X509_V_FLAG_CRL_CHECK on the store and does not pass CMS_NOCRL or PKCS7_NOCRL; CRL checking is off by default. In TLS the CRLs come from the local store, so a peer controls only the distribution point count. The cost grows with the product of the distribution point count, the CRL count and the issuer name length, all chosen by the message author; a few hundred kilobytes can occupy a CPU core for tens of seconds. Verification still fails as it should, with no crash, no incorrect result and no memory growth. Requiring CRL checking is what limits the severity. FIPS impact: no The affected code is outside the FIPS module boundary.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-121482",
+        "severity": "HIGH",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "7.5"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+            },
+            {
+                "key": "package_version",
+                "value": "3.5.9-1~deb13u1"
+            },
+            {
+                "key": "package_name",
+                "value": "openssl"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-120666",
+        "description": "Issue summary: An application that passes additional authenticated data to EVP_EncryptUpdate() or EVP_DecryptUpdate() after the plaintext when using AES-SIV may have that data excluded from authentication, while the call still reports success. Impact summary: Data an application intended to authenticate within a message is silently left unauthenticated. An attacker can forge the AAD in messages sent or received by such an application. CWE: CWE-345: Insufficient Verification of Data Authenticity Description: AES-SIV in the default provider is an AEAD mode, and EVP_EncryptUpdate() and EVP_DecryptUpdate() are expected to fold every piece of additional authenticated data (AAD) into the S2V state before the tag is computed. When an application supplies AAD after the plaintext, aes_siv_cipher() still hands it to ossl_siv128_aad(), but the tag has already been computed and that state is never read again. The call returns success and leaves nothing on the error queue. Only applications that use AES-SIV through the default provider and pass AAD in that order are exposed. The usual sequence, setting the tag and supplying AAD before the ciphertext, is unaffected, and OpenSSL's own TLS, QUIC and CMS implementations do not use AES-SIV this way. Other AEAD ciphers either reject late AAD or authenticate it. A signer that supplies AAD after the plaintext produces a tag covering only the AAD sent before it, so an attacker can drop the later AAD and the message still verifies. The severity is Low because the flaw depends on an unusual call order chosen by the application. FIPS impact: no The AES-SIV algorithms are not FIPS validated.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-120666",
+        "severity": "MEDIUM",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "6.5"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N"
+            },
+            {
+                "key": "package_version",
+                "value": "3.5.9-1~deb13u1"
+            },
+            {
+                "key": "package_name",
+                "value": "openssl"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-107494",
+        "description": "Issue summary: The QUIC stack queues a RETIRE_CONNECTION_ID frame also for retransmitted NEW_CONNECTION_ID frames. This allows a remote malicious QUIC stack to queue an unlimited number of RETIRE_CONNECTION_ID frames. Impact summary: A malicious remote QUIC peer can trigger an out-of-memory condition causing a Denial of Service. CWE: CWE-770: Allocation of Resources Without Limits or Throttling Description: The earlier fix for CVE-2026-84784 was not complete. It failed to ignore retransmissions of the NEW_CONNECTION_ID frame. The QUIC implementation created and inserted a RETIRE_CONNECTION_ID frame for every retransmitted NEW_CONNECTION_ID frame it received and there was no limit on how many RETIRE_CONNECTION_ID frames were queued. This issue allows a malicious remote QUIC stack to trigger an unbounded allocation of memory and eventually an out-of-memory (OOM) condition. FIPS impact: no The FIPS module is not affected as the QUIC implementation is outside the OpenSSL FIPS module boundary.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-107494",
+        "severity": "HIGH",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "7.5"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+            },
+            {
+                "key": "package_version",
+                "value": "3.5.9-1~deb13u1"
+            },
+            {
+                "key": "package_name",
+                "value": "openssl"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-124851",
+        "description": "An information disclosure vulnerability in Zstandard versions 1.5.1 through 1.5.7 allows specially crafted compressed data to expose the contents of an internal buffer through decompressed output. The buffer is 64 KiB in the default configuration and may contain uninitialized memory or literals from earlier decompressions performed using the same decompression context. An attacker who can submit compressed data and observe the resulting output can recover the buffer's contents.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-124851",
+        "severity": "LOW",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "3.7"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N"
+            },
+            {
+                "key": "package_version",
+                "value": "1.5.7+dfsg-1"
+            },
+            {
+                "key": "package_name",
+                "value": "libzstd"
+            }
+        ]
+    },
+    {
+        "name": "CVE-2026-84785",
+        "description": "Issue summary: A QUIC peer that sends many small out-of-order STREAM fragments while withholding the first byte of the stream may cause OpenSSL to buffer a large number of reassembly nodes occupying much larger memory than the actual data sent. Impact summary: A remote peer can pin large amounts of memory on a server that accepts incoming QUIC streams, potentially exhausting memory and causing Denial of Service. CWE: CWE-770: Allocation of Resources Without Limits or Throttling Description: QUIC receive flow control limits the highest byte offset a peer may reach on a stream. It does not limit how many out-of-order fragments the receiver buffers. OpenSSL allocates a reassembly node for each non-adjacent STREAM fragment and never caps the count. A peer that opens a stream and sends many one-byte fragments at increasing offsets, while withholding the first byte, makes the receiver retain one node per fragment without delivering any data. Only applications that accept incoming streams are exposed. With the default policy, which rejects peer-initiated streams, the stream is torn down before state accumulates. Because the read side never advances past the missing prefix, the flow control window never slides and the nodes stay pinned for the life of the connection. The per-stream window bounds the highest offset, so the memory one stream can pin is finite, but it can reach tens of megabytes and, across many streams and connections, drive memory pressure and Denial of Service. The severity is limited because the exhaustion is bounded by flow control and requires a non-default configuration. FIPS impact: no The affected code is outside the FIPS module boundary.",
+        "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-84785",
+        "severity": "MEDIUM",
+        "attributes": [
+            {
+                "key": "CVSS3_SCORE",
+                "value": "6.5"
+            },
+            {
+                "key": "CVSS3_VECTOR",
+                "value": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H"
+            },
+            {
+                "key": "package_version",
+                "value": "3.5.9-1~deb13u1"
+            },
+            {
+                "key": "package_name",
+                "value": "openssl"
+            }
+        ]
+    }
+]
