@@ -122,7 +122,7 @@ jobs:
             '.services[0] |
               .taskDefinition == $task and
               .runningCount == .desiredCount and
-              .pendingCount == 0 and
+              .pendingCount == 0'
 
           DEPLOYED_IMAGE=$(aws ecs describe-task-definition \
             --task-definition "$EXPECTED_TASK" \
