@@ -136,6 +136,12 @@ resource "aws_ecs_service" "property_api" {
     aws_iam_role_policy.ecs_dynamodb_read
   ]
 
+  lifecycle {
+    ignore_changes = [
+      task_definition
+    ]
+  }
+
   tags = {
     Name = "${local.name_prefix}-service"
   }

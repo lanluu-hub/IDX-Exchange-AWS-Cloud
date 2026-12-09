@@ -132,3 +132,8 @@ output "cloudwatch_log_group" {
   description = "Application log group"
   value       = aws_cloudwatch_log_group.property_api.name
 }
+
+output "github_actions_role_arn" {
+  description = "IAM role used by GitHub Actions"
+  value       = data.aws_iam_role.github_actions.arn
+}
