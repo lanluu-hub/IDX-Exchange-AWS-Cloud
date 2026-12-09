@@ -12,6 +12,7 @@ crash.log
 .env.*
 !.env.example
 *.pem
+*:Zone.Identifier
 
 # Python
 __pycache__/
