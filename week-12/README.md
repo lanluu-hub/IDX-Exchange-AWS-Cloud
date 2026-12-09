@@ -655,9 +655,25 @@ Implementation evidence is maintained in the [evidence directory](evidence/).
 | Recorded walkthrough                   | Pending                              |
 | SAA-C03 practice exam results          | Pending                              |
 
-### Recorded Walkthrough
+### Capstone Demonstration
 
-Pending recording.
+**Recorded Walkthrough:** [Watch the Capstone Demonstration](https://youtu.be/caB7ifmqv4o)
+
+**Duration:** 11 minutes 43 seconds
+
+The demonstration covers:
+
+- Final AWS architecture and infrastructure design
+- Terraform infrastructure and reproducibility
+- DynamoDB integration and API validation
+- GitHub Actions CI/CD with OIDC authentication
+- Live ECS blue/green deployment
+- Disaster recovery and automated task replacement
+- Recovery measurements and architecture limitations
+- CloudWatch monitoring and observability
+
+Extended waiting periods were shortened during video
+editing for presentation purposes.
 
 ## References
 
