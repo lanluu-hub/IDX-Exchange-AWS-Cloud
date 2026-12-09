@@ -1,0 +1,34 @@
+output "vpc_id" {
+  description = "ID of the PropertyLite VPC"
+  value       = module.vpc.vpc_id
+}
+
+output "public_subnet_ids" {
+  description = "Public subnets for the ALB"
+  value       = module.vpc.public_subnets
+}
+
+output "private_subnet_ids" {
+  description = "Private subnets for ECS tasks"
+  value       = module.vpc.private_subnets
+}
+
+output "public_route_table_ids" {
+  description = "Public route table IDs"
+  value       = module.vpc.public_route_table_ids
+}
+
+output "private_route_table_ids" {
+  description = "Private route table IDs"
+  value       = module.vpc.private_route_table_ids
+}
+
+output "nat_gateway_ids" {
+  description = "NAT Gateway IDs"
+  value       = module.vpc.natgw_ids
+}
+
+output "dynamodb_endpoint_id" {
+  description = "DynamoDB Gateway VPC endpoint ID"
+  value       = aws_vpc_endpoint.dynamodb.id
+}
