@@ -27,3 +27,6 @@ desired_count  = 2
 dynamodb_table_name = "Properties"
 
 # image_tag = "REPLACE_WITH_FULL_GIT_COMMIT_SHA"
+
+alert_email         = "YOUR_EMAIL@example.com"
+cpu_alarm_threshold = 70

@@ -84,3 +84,15 @@ variable "image_tag" {
     error_message = "The image tag must be a full Git commit SHA."
   }
 }
+
+variable "alert_email" {
+  description = "Email address for CloudWatch alarm notifications"
+  type        = string
+  sensitive   = true
+}
+
+variable "cpu_alarm_threshold" {
+  description = "ECS CPU utilization alarm threshold"
+  type        = number
+  default     = 70
+}
